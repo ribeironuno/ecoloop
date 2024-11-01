@@ -21,7 +21,7 @@ public class UserDomain {
 
     // Challenge part
 
-    private String totalEcoXp;
+    private int totalEcoXp;
 
     private String wonQuizzes;
 

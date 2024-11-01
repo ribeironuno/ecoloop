@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class AnswerOptions {
 
-    private String label;
+    private int label;
 
     private String answerStr;
 

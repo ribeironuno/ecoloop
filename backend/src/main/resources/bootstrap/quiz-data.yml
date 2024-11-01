@@ -1,264 +1,120 @@
 quizzes:
   - question: Qual destes itens NÃO deve ser colocado no caixote do lixo?
     answerOptions:
-      - label: A
+      - label: 0
         answerStr: Garrafa de plástico limpa
-      - label: B
+      - label: 1
         answerStr: Recipiente contaminado com restos de comida
-      - label: C
+      - label: 2
         answerStr: Folha de alumínio
-      - label: D
+      - label: 3
         answerStr: Frasco de vidro
     correctAnswer: 1
 
-  - question: "Qual é a melhor forma de descartar pilhas?"
+  - question: Qual é a melhor forma de descartar pilhas?
     answerOptions:
-      - label: A
+      - label: 0
         answerStr: Lixo comum
-      - label: B
+      - label: 1
         answerStr: Deitar na sanita
-      - label: C
+      - label: 2
         answerStr: Levar a um centro de reciclagem de pilhas
-      - label: D
+      - label: 3
         answerStr: Queimá-las
     correctAnswer: 2
 
   - question: Qual destes materiais é geralmente considerado reciclável mas requer tratamento especializado?
     answerOptions:
-      - label: A
+      - label: 0
         answerStr: Embalagens de cartão
-      - label: B
+      - label: 1
         answerStr: Espuma de poliestireno (esferovite)
-      - label: C
+      - label: 2
         answerStr: Latas de alumínio
-      - label: D
+      - label: 3
         answerStr: Nenhuma das anteriores
     correctAnswer: 1
 
   - question: Em relação ao vidro reciclável, qual a melhor prática para reciclar corretamente?
     answerOptions:
-      - label: A
+      - label: 0
         answerStr: Lavar e remover rótulos
-      - label: B
+      - label: 1
         answerStr: Apenas lavar o vidro
-      - label: C
+      - label: 2
         answerStr: Partir o vidro em pedaços pequenos
-      - label: D
+      - label: 3
         answerStr: Nenhuma das anteriores
     correctAnswer: 0
 
   - question: Qual é o principal motivo para não reciclar plástico sujo?
     answerOptions:
-      - label: A
+      - label: 0
         answerStr: Ocupa espaço desnecessário
-      - label: B
+      - label: 1
         answerStr: Pode contaminar todo o lote de reciclagem
-      - label: C
+      - label: 2
         answerStr: Leva mais tempo a processar
-      - label: D
+      - label: 3
         answerStr: Nenhuma das anteriores
     correctAnswer: 1
 
   - question: O que torna a reciclagem de eletrónicos um processo particularmente difícil?
     answerOptions:
-      - label: A
+      - label: 0
         answerStr: São grandes e pesados
-      - label: B
+      - label: 1
         answerStr: Contêm componentes tóxicos e materiais variados
-      - label: C
+      - label: 2
         answerStr: São de difícil transporte
-      - label: D
+      - label: 3
         answerStr: Todas as anteriores
     correctAnswer: 3
 
   - question: Que tipo de plástico é mais difícil de reciclar devido à sua mistura de materiais?
     answerOptions:
-      - label: A
+      - label: 0
         answerStr: PET
-      - label: B
+      - label: 1
         answerStr: PVC
-      - label: C
+      - label: 2
         answerStr: Plásticos multicamadas
-      - label: D
+      - label: 3
         answerStr: Nenhuma das anteriores
     correctAnswer: 2
 
   - question: Qual destes itens pode ser reciclado, mas apenas através de programas especializados e não num centro de reciclagem comum?
     answerOptions:
-      - label: A
+      - label: 0
         answerStr: Pilhas e baterias
-      - label: B
+      - label: 1
         answerStr: Garrafas de plástico
-      - label: C
+      - label: 2
         answerStr: Papelão
-      - label: D
+      - label: 3
         answerStr: Latas de alumínio
     correctAnswer: 0
 
   - question: Qual é o destino mais comum de resíduos orgânicos em programas de reciclagem?
     answerOptions:
-      - label: A
+      - label: 0
         answerStr: Compostagem
-      - label: B
+      - label: 1
         answerStr: Reciclagem mecânica
-      - label: C
+      - label: 2
         answerStr: Transformação em biocombustível
-      - label: D
+      - label: 3
         answerStr: Incineração
     correctAnswer: 0
 
   - question: Qual destes tipos de plástico é mais difícil de reciclar devido à sua composição?
     answerOptions:
-      - label: A
+      - label: 0
         answerStr: PET (politereftalato de etileno)
-      - label: B
+      - label: 1
         answerStr: PVC (policloreto de vinilo)
-      - label: C
+      - label: 2
         answerStr: PEAD (polietileno de alta densidade)
-      - label: D
+      - label: 3
         answerStr: PP (polipropileno)
     correctAnswer: 1
-
-  - question: Qual destes materiais não se decompõe facilmente em aterros e pode durar centenas de anos?
-    answerOptions:
-      - label: A
-        answerStr: Plástico
-      - label: B
-        answerStr: Papel
-      - label: C
-        answerStr: Vidro
-      - label: D
-        answerStr: Metal
-    correctAnswer: 0
-
-  - question: Qual é o efeito de misturar resíduos orgânicos com plástico reciclável?
-    answerOptions:
-      - label: A
-        answerStr: Acelera a degradação do plástico
-      - label: B
-        answerStr: Contamina o plástico e impede a sua reciclagem
-      - label: C
-        answerStr: Não tem qualquer efeito
-      - label: D
-        answerStr: Todas as anteriores
-    correctAnswer: 1
-
-  - question: Qual é o principal obstáculo na reciclagem de tecidos sintéticos?
-    answerOptions:
-      - label: A
-        answerStr: Baixa procura por tecido reciclado
-      - label: B
-        answerStr: Contém microplásticos e mistura de fibras
-      - label: C
-        answerStr: É difícil de processar
-      - label: D
-        answerStr: Nenhuma das anteriores
-    correctAnswer: 1
-
-  - question: O que acontece geralmente com o papel que não é separado por tipo (por exemplo, papel de jornal e papel brilhante)?
-    answerOptions:
-      - label: A
-        answerStr: É reciclado sem problemas
-      - label: B
-        answerStr: É incinerado
-      - label: C
-        answerStr: É descartado devido à contaminação
-      - label: D
-        answerStr: É triturado em pó fino
-    correctAnswer: 2
-
-  - question: Em centros de reciclagem, que tipo de vidro é frequentemente rejeitado devido à sua composição?
-    answerOptions:
-      - label: A
-        answerStr: Vidro de garrafa
-      - label: B
-        answerStr: Vidro de janela
-      - label: C
-        answerStr: Vidro temperado
-      - label: D
-        answerStr: Vidro transparente
-    correctAnswer: 2
-
-  - question: Qual destes processos de reciclagem consome mais energia?
-    answerOptions:
-      - label: A
-        answerStr: Reciclagem de alumínio
-      - label: B
-        answerStr: Reciclagem de vidro
-      - label: C
-        answerStr: Reciclagem de papel
-      - label: D
-        answerStr: Reciclagem de plásticos rígidos
-    correctAnswer: 1
-
-  - question: Qual é o impacto ambiental de não reciclar metais corretamente?
-    answerOptions:
-      - label: A
-        answerStr: Liberta gases tóxicos
-      - label: B
-        answerStr: Ocupa espaço no aterro
-      - label: C
-        answerStr: Aumenta a mineração de novos metais
-      - label: D
-        answerStr: Não tem impacto significativo
-    correctAnswer: 2
-
-  - question: Qual é a principal razão para que alguns centros de reciclagem rejeitem sacos plásticos finos?
-    answerOptions:
-      - label: A
-        answerStr: São difíceis de comprimir
-      - label: B
-        answerStr: Podem enredar as máquinas
-      - label: C
-        answerStr: Contêm toxinas perigosas
-      - label: D
-        answerStr: Têm baixa procura de mercado
-    correctAnswer: 1
-
-  - question: Qual destes itens representa o maior problema ambiental quando não reciclado adequadamente?
-    answerOptions:
-      - label: A
-        answerStr: Garrafas de vidro
-      - label: B
-        answerStr: Latas de alumínio
-      - label: C
-        answerStr: Baterias de lítio
-      - label: D
-        answerStr: Embalagens de cartão
-    correctAnswer: 2
-
-  - question: Qual é o principal benefício ambiental da reciclagem de papel?
-    answerOptions:
-      - label: A
-        answerStr: Reduz o uso de plástico
-      - label: B
-        answerStr: Preserva árvores e reduz a desflorestação
-      - label: C
-        answerStr: Reduz o uso de energia
-      - label: D
-        answerStr: Evita a contaminação do solo
-    correctAnswer: 1
-
-  - question: Qual é o efeito da contaminação do plástico reciclável com resíduos de alimentos?
-    answerOptions:
-      - label: A
-        answerStr: Melhora a qualidade do plástico reciclado
-      - label: B
-        answerStr: Não tem efeito
-      - label: C
-        answerStr: Reduz a qualidade e pode inutilizar o lote
-      - label: D
-        answerStr: Facilita o processo de reciclagem
-    correctAnswer: 2
-
-  - question: Que tipo de resíduos é especialmente importante separar de outros por razões de segurança?
-    answerOptions:
-      - label: A
-        answerStr: Papel
-      - label: B
-        answerStr: Plástico
-      - label: C
-        answerStr: Vidro
-      - label: D
-        answerStr: Resíduos perigosos
-    correctAnswer: 3
