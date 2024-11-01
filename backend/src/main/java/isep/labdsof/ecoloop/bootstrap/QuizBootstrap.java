@@ -58,11 +58,11 @@ public class QuizBootstrap implements CommandLineRunner {
         quiz.setCorrectAnswer((Integer) quizData.get("correctAnswer"));
 
         @SuppressWarnings("unchecked")
-        List<Map<String, String>> optionsData = (List<Map<String, String>>) quizData.get("answerOptions");
+        List<Map<String, Object>> optionsData = (List<Map<String, Object>>) quizData.get("answerOptions");
         List<AnswerOptions> options = optionsData.stream()
                 .map(optionData -> new AnswerOptions(
-                        optionData.get("label"),
-                        optionData.get("answerStr")
+                        (Integer) optionData.get("label"),
+                        (String) optionData.get("answerStr")
                 ))
                 .toList();
 

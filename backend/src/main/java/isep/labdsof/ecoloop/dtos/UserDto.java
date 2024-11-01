@@ -32,7 +32,7 @@ public class UserDto {
 
     // Challenge part
 
-    private String totalEcoXp;
+    private int totalEcoXp;
 
     private String wonQuizzes;
 
