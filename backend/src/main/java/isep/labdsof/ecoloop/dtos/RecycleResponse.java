@@ -9,6 +9,8 @@ public class RecycleResponse {
 
     private UserDto updatedUser;
 
+    private int xpEarned;
+
     private String token;
 
 }

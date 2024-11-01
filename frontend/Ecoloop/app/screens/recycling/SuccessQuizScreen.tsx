@@ -1,5 +1,5 @@
 import {faHome} from "@fortawesome/free-solid-svg-icons";
-import {useNavigation} from "@react-navigation/native";
+import {useNavigation, useRoute} from "@react-navigation/native";
 import {Button, Text, useTheme} from "@ui-kitten/components";
 import React from "react";
 import {SafeAreaView, View} from "react-native";
@@ -9,8 +9,11 @@ import {Canvas} from "@react-three/fiber/native";
 import Model from "../../components/Model";
 
 const SuccessQuizScreen = () => {
+  const route = useRoute();
   const navigation = useNavigation();
   const theme = useTheme();
+  const {data} = route.params || {};
+  console.log(data)
 
   const HomeIcon = () => (
     <FontAwesomeIcon
@@ -23,13 +26,12 @@ const SuccessQuizScreen = () => {
   const handleNavigateToHome = () => {
     navigation.reset({
       index: 0,
-      routes: [{name: "RecyclingScreen"}],
+      routes: [{name: "RecyclingHomeScreen"}],
     });
   };
 
   const Character3DScreen = () => {
     const [OrbitControls] = useControls();
-
     return (
       <Canvas
         style={{width: "100%", height: "100%"}}
@@ -60,7 +62,7 @@ const SuccessQuizScreen = () => {
     >
       <View style={{alignItems: "center", paddingVertical: 10}}>
         <Text status="primary" category="h1">
-          Já cá canta!
+          Pontos bónus!
         </Text>
       </View>
 
@@ -68,7 +70,7 @@ const SuccessQuizScreen = () => {
         <Character3DScreen/>
 
         <Text status="primary" category="h4">
-          + 42 ecoXP
+          + {2} ecoXP
         </Text>
 
         <Button

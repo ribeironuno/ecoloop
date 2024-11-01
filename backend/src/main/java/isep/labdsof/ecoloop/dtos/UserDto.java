@@ -34,7 +34,7 @@ public class UserDto {
 
     private int totalEcoXp;
 
-    private String wonQuizzes;
+    private int wonQuizzes;
 
     private EcoMonthProgressDto ecoMonthProgressDto;
 

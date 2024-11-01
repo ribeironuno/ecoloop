@@ -29,7 +29,7 @@ public class UserBootstrap implements CommandLineRunner {
         user1.setPassword(passwordEncoder.encode(password));
         user1.setEmail("bob@example.com");
         user1.setTotalEcoXp(500);
-        user1.setWonQuizzes("10");
+        user1.setWonQuizzes(10);
         EcoMonthProgressDomain ecoMonthProgressDomain1 = new EcoMonthProgressDomain();
         ecoMonthProgressDomain1.setMonth(11);
         ecoMonthProgressDomain1.setYear(2024);
@@ -42,7 +42,7 @@ public class UserBootstrap implements CommandLineRunner {
         user2.setPassword(passwordEncoder.encode(password));
         user2.setEmail("alice@example.com");
         user2.setTotalEcoXp(300);
-        user2.setWonQuizzes("5");
+        user2.setWonQuizzes(5);
         EcoMonthProgressDomain ecoMonthProgressDomain2 = new EcoMonthProgressDomain();
         ecoMonthProgressDomain2.setMonth(11);
         ecoMonthProgressDomain2.setYear(2024);

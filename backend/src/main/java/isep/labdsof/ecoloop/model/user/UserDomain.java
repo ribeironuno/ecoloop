@@ -23,7 +23,7 @@ public class UserDomain {
 
     private int totalEcoXp;
 
-    private String wonQuizzes;
+    private int wonQuizzes;
 
     private EcoMonthProgressDomain monthProgress;
 

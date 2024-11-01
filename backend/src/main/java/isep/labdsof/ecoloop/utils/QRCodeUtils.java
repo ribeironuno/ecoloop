@@ -36,7 +36,7 @@ public class QRCodeUtils {
         Date date;
 
         try {
-            date = DateAndTimeUtils.convertIso8601ToDate(expiresAtStr);
+            date = DateAndTimeUtils.convertTimestampToDate(expiresAtStr);
         } catch (ParseException e) {
             throw new IllegalArgumentException("Invalid date format for expiresAt: " + expiresAtStr);
         }

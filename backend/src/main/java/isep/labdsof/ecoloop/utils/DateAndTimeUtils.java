@@ -11,8 +11,17 @@ import java.util.Date;
 public class DateAndTimeUtils {
 
     public static Date convertIso8601ToDate(String string) throws ParseException {
-        DateFormat df = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
+        DateFormat df = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss SSSZ");
         return df.parse(string);
+    }
+
+    public static Date convertTimestampToDate(String timestamp) throws ParseException {
+        try {
+            long timestampLong = Long.parseLong(timestamp);
+            return new Date(timestampLong);
+        } catch (NumberFormatException e) {
+            throw new ParseException("Failed to parse timestamp: " + timestamp, 0);
+        }
     }
 
     public static Pair<Integer, Integer> getYearAndMonth() {
