@@ -1,9 +1,9 @@
-import React, {useEffect, useState} from "react";
-import {SafeAreaView, StyleSheet, View} from "react-native";
-import {Button, ProgressBar, Text, useTheme} from "@ui-kitten/components";
-import {useNavigation, useRoute} from "@react-navigation/native";
-import {FontAwesomeIcon} from "@fortawesome/react-native-fontawesome";
-import {faClose} from "@fortawesome/free-solid-svg-icons";
+import React, { useEffect, useState } from "react";
+import { SafeAreaView, StyleSheet, View } from "react-native";
+import { Button, ProgressBar, Text, useTheme } from "@ui-kitten/components";
+import { useNavigation, useRoute } from "@react-navigation/native";
+import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
+import { faClose } from "@fortawesome/free-solid-svg-icons";
 import config from "../../../config";
 
 const useProgress = (start) => {
@@ -12,7 +12,7 @@ const useProgress = (start) => {
   useEffect(() => {
     if (!start) return;
 
-    const duration = 2500;
+    const duration = 2500; // Adjust as necessary
     const intervalTime = 50;
     const increment = intervalTime / duration;
 
@@ -37,16 +37,38 @@ const QuizQuestionScreen = () => {
   const route = useRoute();
   const navigation = useNavigation();
   const theme = useTheme();
-  const {data} = route.params || {};
+  const { data } = route.params || {};
 
   const [questionData, setQuestionData] = useState(null);
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const [feedbackSplash, setFeedbackSplash] = useState(null);
+  const [timerExpired, setTimerExpired] = useState(false);
+  const [hasNavigated, setHasNavigated] = useState(false); // New state variable
 
-  const progress = useProgress(!!feedbackSplash); // Start progress bar only when feedbackSplash is set
+  const progress = useProgress(!!feedbackSplash || timerExpired);
+
+  const [seconds, setSeconds] = useState(300); // 5 min
+
+  useEffect(() => {
+    if (seconds > 0) {
+      const intervalId = setInterval(() => {
+        setSeconds((prev) => prev - 1);
+      }, 1000);
+      return () => clearInterval(intervalId);
+    } else {
+      setTimerExpired(true);
+    }
+  }, [seconds]);
+
+  // Format seconds to mm:ss
+  const formatTime = (sec) => {
+    const minutes = Math.floor(sec / 60);
+    const remainingSeconds = sec % 60;
+    return `${String(minutes).padStart(2, "0")}:${String(remainingSeconds).padStart(2, "0")}`;
+  };
 
   const HomeIcon = () => (
-    <FontAwesomeIcon icon={faClose} size={32} color={theme["background-basic-color-1"]}/>
+    <FontAwesomeIcon icon={faClose} size={32} color={theme["background-basic-color-1"]} />
   );
 
   const fetchQuestion = async () => {
@@ -76,6 +98,8 @@ const QuizQuestionScreen = () => {
   }, []);
 
   const handleAnswerSelection = async (index) => {
+    if (hasNavigated) return; // Prevent multiple navigations
+
     setSelectedAnswer(index);
     const result = await submitAnswer(index);
     if (result && result.wasCorrect) {
@@ -84,29 +108,47 @@ const QuizQuestionScreen = () => {
       setFeedbackSplash("incorrect");
     }
 
+    setHasNavigated(true); // Mark navigation as in-progress
+
     setTimeout(() => {
       if (result && result.wasCorrect) {
-        console.log(result)
-        navigation.navigate("SuccessQuizScreen", {result});
+        navigation.navigate("SuccessQuizScreen", { result });
       } else {
-        navigation.navigate("SuccessQuizScreen", {result});
-        // navigation.reset({
-        //   index: 0,
-        //   routes: [{name: "RecyclingHomeScreen"}],
-        // });
+        navigation.reset({ index: 0, routes: [{ name: "RecyclingHomeScreen" }] });
       }
     }, 3000);
   };
 
+  // Fallback action when timer expires
+  useEffect(() => {
+    if (timerExpired && !hasNavigated) {
+      setHasNavigated(true); // Mark navigation as in-progress
+
+      setTimeout(() => {
+        navigation.reset({ index: 0, routes: [{ name: "RecyclingHomeScreen" }] });
+      }, 3000);
+    }
+  }, [timerExpired, hasNavigated]);
+
   return (
-    <SafeAreaView style={[styles.container, {backgroundColor: theme["background-basic-color-1"]}]}>
-      <View style={{alignItems: "center", paddingVertical: 10}}>
+    <SafeAreaView style={[styles.container, { backgroundColor: theme["background-basic-color-1"] }]}>
+      <View style={{ alignItems: "center", paddingVertical: 10 }}>
         <Text status="primary" category="h1">Quiz</Text>
       </View>
 
-      {feedbackSplash &&
-          <ProgressBar progress={progress}/>
-      }
+      {!feedbackSplash && (
+        <View style={styles.timerContainer}>
+          <Text style={styles.timerText}>Tempo restante: {formatTime(seconds)}</Text>
+        </View>
+      )}
+
+      {(feedbackSplash || timerExpired) && <ProgressBar progress={progress} />}
+
+      {timerExpired && (
+        <View style={styles.feedbackSplash}>
+          <Text category="h4" status="danger">Acabou o tempo!</Text>
+        </View>
+      )}
 
       {feedbackSplash === "correct" && (
         <View style={styles.feedbackSplash}>
@@ -114,7 +156,7 @@ const QuizQuestionScreen = () => {
         </View>
       )}
 
-      {feedbackSplash === "incorrect" && questionData && (
+      {feedbackSplash === "incorrect" && questionData && !timerExpired && (
         <View style={styles.feedbackSplash}>
           <Text category="h4" status="danger">Resposta incorreta</Text>
           <Text category="h6" style={styles.correctAnswerText}>
@@ -124,7 +166,7 @@ const QuizQuestionScreen = () => {
         </View>
       )}
 
-      {!feedbackSplash && questionData ? (
+      {!feedbackSplash && questionData ? !timerExpired && (
         <View style={styles.questionContainer}>
           <Text status="info" category="h6" style={styles.questionText}>
             {questionData.question}
@@ -146,11 +188,11 @@ const QuizQuestionScreen = () => {
         )
       )}
 
-      {!feedbackSplash && (
+      {!feedbackSplash && !timerExpired && (
         <View style={styles.homeButtonContainer}>
           <Button
             onPress={() =>
-              navigation.reset({index: 0, routes: [{name: "RecyclingHomeScreen"}]})
+              navigation.reset({ index: 0, routes: [{ name: "RecyclingHomeScreen" }] })
             }
             status="danger"
             accessoryLeft={HomeIcon}
@@ -167,6 +209,14 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     marginBottom: 50,
+  },
+  timerContainer: {
+    alignItems: "center",
+    marginVertical: 20,
+  },
+  timerText: {
+    fontSize: 24,
+    fontWeight: "bold",
   },
   questionContainer: {
     flex: 1,
