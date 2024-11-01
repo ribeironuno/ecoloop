@@ -1,0 +1,58 @@
+name: ci-frontend
+run-name: ci-frontend   
+
+on:
+  push:
+    branches:
+      - dev
+    paths:
+      - 'frontend/**'
+  pull_request:
+    types:
+      - opened
+      - reopened
+    branches:
+      - dev
+    paths:
+      - 'frontend/**'
+
+jobs:
+  checkout:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+  install-dependencies:
+    runs-on: self-hosted
+    needs: [checkout]
+    steps:
+      - working-directory: frontend
+        run: npm install --legacy-peer-deps
+
+  testing:
+    runs-on: self-hosted
+    needs: [install-dependencies]
+    steps:
+      - working-directory: frontend
+        run: npm run test -- --coverage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jest-code-coverage-results
+          path: "${{ github.workspace }}/frontend/coverage"
+
+  dependency-check:
+    runs-on: self-hosted
+    needs: [testing]
+    steps:
+      - working-directory: frontend
+        run: dependency-check.sh --out . --scan . --nvdApiKey ${{ secrets.NVD_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: owasp-dependency-checker-results-fe
+          path: "${{ github.workspace }}/frontend/dependency-check-report.html"
+  
+
+
+ 
