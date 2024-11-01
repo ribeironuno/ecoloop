@@ -10,7 +10,9 @@ import { DefaultTheme, NavigationContainer } from "@react-navigation/native";
 import { Layout, useTheme } from "@ui-kitten/components";
 import * as React from "react";
 import AvatarScreen from "../screens/home/AvatarScreen";
+import MaterialRecognizerScreen from "../screens/materialRecognizer/MaterialRecognizerScreen";
 import SettingsScreen from "../screens/settings/SettingsScreen";
+import { RecyclingStack } from "./stacks";
 import { RecyclingStack, MaterialRecognizerStack } from "./stacks";
 
 const BottomTabNavigation = () => {
@@ -45,7 +47,7 @@ const BottomTabNavigation = () => {
               shadowOffset: { width: 0, height: 4 },
               shadowRadius: 10,
               elevation: 5,
-              backgroundColor: "#bab86c",
+              backgroundColor: theme["background-basic-color-1"],
             },
           }}
         >
