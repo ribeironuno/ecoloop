@@ -1,5 +1,6 @@
 module.exports = {
   presets: ['module:@react-native/babel-preset'],
+<<<<<<< HEAD
   plugins: [
     [
       'module:react-native-dotenv',
@@ -9,4 +10,6 @@ module.exports = {
       },
     ],
   ]
+=======
+>>>>>>> 8d9166c (#11 Add quiz, user base domain on backend; UI base logic for quiz)
 };

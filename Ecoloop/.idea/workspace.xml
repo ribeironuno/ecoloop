@@ -5,6 +5,73 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="cdcac730-a7ee-42a0-9901-16a8edd205c4" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/../backend/src/main/java/isep/labdsof/ecoloop/controller/ControllerAdvisor.java" beforeDir="false" afterPath="$PROJECT_DIR$/../backend/src/main/java/isep/labdsof/ecoloop/controller/ControllerAdvisor.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../backend/src/main/java/isep/labdsof/ecoloop/services/.gitkeep" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../backend/src/main/resources/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/../backend/src/main/resources/application.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../docker/.env.template" beforeDir="false" afterPath="$PROJECT_DIR$/../docker/.env.template" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../docker/dockercompose_mongo.yml" beforeDir="false" afterPath="$PROJECT_DIR$/../docker/dockercompose_mongo.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/.bundle/config" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/.watchmanconfig" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/App.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/Gemfile" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/README.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/__tests__/App.test.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/android/app/build.gradle" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/android/app/debug.keystore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/android/app/proguard-rules.pro" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/android/app/src/debug/AndroidManifest.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/android/app/src/main/AndroidManifest.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/android/app/src/main/java/com/ecoloop/MainActivity.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/android/app/src/main/java/com/ecoloop/MainApplication.kt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/android/app/src/main/res/drawable/rn_edit_text_material.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/android/app/src/main/res/mipmap-hdpi/ic_launcher.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/android/app/src/main/res/mipmap-mdpi/ic_launcher.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/android/app/src/main/res/values/strings.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/android/app/src/main/res/values/styles.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/android/build.gradle" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/android/gradle.properties" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/android/gradle/wrapper/gradle-wrapper.jar" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/android/gradle/wrapper/gradle-wrapper.properties" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/android/gradlew" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/android/gradlew.bat" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/android/settings.gradle" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/app.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/app/navigation/BottomTabNavigation.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/app/navigation/index.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/app/screens/AvatarScreen.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/app/screens/MaterialRecognizerScreen.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/app/screens/RecyclingScreen.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/app/screens/SettingsScreen.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/app/screens/index.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/babel.config.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/index.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/ios/Ecoloop.xcodeproj/project.pbxproj" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/ios/Ecoloop.xcodeproj/xcshareddata/xcschemes/Ecoloop.xcscheme" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/ios/Ecoloop/AppDelegate.h" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/ios/Ecoloop/AppDelegate.mm" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/ios/Ecoloop/Images.xcassets/AppIcon.appiconset/Contents.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/ios/Ecoloop/Images.xcassets/Contents.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/ios/Ecoloop/Info.plist" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/ios/Ecoloop/LaunchScreen.storyboard" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/ios/Ecoloop/PrivacyInfo.xcprivacy" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/ios/Ecoloop/main.m" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/ios/EcoloopTests/EcoloopTests.m" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/ios/EcoloopTests/Info.plist" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/ios/Podfile" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/jest.config.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/metro.config.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/package-lock.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/package.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../frontend/tsconfig.json" beforeDir="false" />
       <change afterPath="$PROJECT_DIR$/../frontend/Ecoloop/app/screens/materialRecognizer/MaterialRecognizerHomeScreen.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../frontend/Ecoloop/App.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/../frontend/Ecoloop/App.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../frontend/Ecoloop/android/app/src/main/AndroidManifest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/../frontend/Ecoloop/android/app/src/main/AndroidManifest.xml" afterDir="false" />
@@ -65,8 +132,10 @@
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "WebServerToolWindowFactoryState": "false",
     "git-widget-placeholder": "user__story/#3/material__recognizer",
+    "git-widget-placeholder": "user__story/#11/reward__increase__by__quiz",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "C:/mdp2A1S/labdsof/frontend/Ecoloop",
+    "last_opened_file_path": "/Users/nunoribeiro/Desktop/ISEP/2Ano/LABDSOF/ecoloop/Ecoloop",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
