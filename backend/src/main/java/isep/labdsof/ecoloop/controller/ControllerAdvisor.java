@@ -95,18 +95,21 @@ public class ControllerAdvisor {
 
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<Object> handleNotFoundExceptions(Exception exception, WebRequest request) {
+        exception.printStackTrace();
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(createPayload(exception, HttpStatus.NOT_FOUND, request));
     }
 
     @ExceptionHandler({IllegalArgumentException.class})
     public ResponseEntity<Object> handleBadRequestExceptions(Exception exception, WebRequest request) {
+        exception.printStackTrace();
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(createPayload(exception, HttpStatus.BAD_REQUEST, request));
     }
 
     @ExceptionHandler({InternalServerException.class})
     public ResponseEntity<Object> handleInternalServerExceptions(Exception exception, WebRequest request) {
+        exception.printStackTrace();
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(createPayload(exception, HttpStatus.INTERNAL_SERVER_ERROR, request));
     }
@@ -114,7 +117,6 @@ public class ControllerAdvisor {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Object> handleGenericExceptions(Exception exception, WebRequest request) {
         log.error("Not caught exception: {}", exception.getMessage());
-        exception.printStackTrace();
         String genericMsg = "Some generic error occurred. Contact administrator.";
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(createPayload(genericMsg, HttpStatus.BAD_REQUEST, request));

@@ -12,9 +12,6 @@ public class RecycleAndQuizCodeUtils {
         Calendar calendar = Calendar.getInstance();
         calendar.add(Calendar.MINUTE, 5);
 
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
-        String expiresAt = sdf.format(calendar.getTime());
-
         // Build token
         StringBuilder sb = new StringBuilder();
         sb.append("id=");
@@ -22,7 +19,7 @@ public class RecycleAndQuizCodeUtils {
         sb.append(";user=");
         sb.append(userId);
         sb.append(";expiresAt=");
-        sb.append(expiresAt);
+        sb.append(calendar.getTime().getTime());
 
         // todo: encrypt with our rsa key
 
@@ -56,7 +53,7 @@ public class RecycleAndQuizCodeUtils {
         Date date;
 
         try {
-            date = DateAndTimeUtils.convertIso8601ToDate(expiresAtStr);
+            date = DateAndTimeUtils.convertTimestampToDate(expiresAtStr);
         } catch (ParseException e) {
             throw new IllegalArgumentException("Invalid date format for expiresAt: " + expiresAtStr);
         }

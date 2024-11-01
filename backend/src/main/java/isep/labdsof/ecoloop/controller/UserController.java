@@ -28,7 +28,7 @@ public class UserController {
         return new ResponseEntity<>(quiz, HttpStatus.OK);
     }
 
-    @PostMapping("/{id}/recycle")
+    @GetMapping("/{id}/recycle")
     public ResponseEntity<RecycleResponse> recycle(
             @PathVariable String id,
             @RequestParam("qr") String qrString
@@ -37,7 +37,7 @@ public class UserController {
         return new ResponseEntity<>(quiz, HttpStatus.OK);
     }
 
-    @PostMapping("/{id}/respond-quiz")
+    @GetMapping("/{id}/respond-quiz")
     public ResponseEntity<QuizResultResponse> respondQuiz(
             @PathVariable String id,
             @RequestParam("token") String token,

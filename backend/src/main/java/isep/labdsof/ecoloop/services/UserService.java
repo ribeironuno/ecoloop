@@ -76,6 +76,7 @@ public class UserService {
         String token = RecycleAndQuizCodeUtils.generateRecyclingToken(userId);
         return RecycleResponse.builder()
                 .updatedUser(new UserDto(userDomain))
+                .xpEarned(RECYCLING_XP)
                 .token(token)
                 .build();
     }
