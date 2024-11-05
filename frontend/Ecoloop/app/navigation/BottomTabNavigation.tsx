@@ -1,6 +1,6 @@
 import {
   faCamera,
-  faGears,
+  faGear,
   faRecycle,
   faUser,
 } from "@fortawesome/free-solid-svg-icons";
@@ -10,9 +10,8 @@ import { DefaultTheme, NavigationContainer } from "@react-navigation/native";
 import { Layout, useTheme } from "@ui-kitten/components";
 import * as React from "react";
 import AvatarScreen from "../screens/home/AvatarScreen";
-import MaterialRecognizerScreen from "../screens/materialRecognizer/MaterialRecognizerScreen";
 import SettingsScreen from "../screens/settings/SettingsScreen";
-import { RecyclingStack } from "./stacks";
+import { RecyclingStack, MaterialRecognizerStack } from "./stacks";
 
 const BottomTabNavigation = () => {
   const Tab = createBottomTabNavigator();
@@ -46,7 +45,7 @@ const BottomTabNavigation = () => {
               shadowOffset: { width: 0, height: 4 },
               shadowRadius: 10,
               elevation: 5,
-              backgroundColor: theme["background-basic-color-1"],
+              backgroundColor: "#bab86c",
             },
           }}
         >
@@ -80,7 +79,7 @@ const BottomTabNavigation = () => {
           />
           <Tab.Screen
             name="MaterialRecognizerScreen"
-            component={MaterialRecognizerScreen}
+            component={MaterialRecognizerStack}
             options={{
               tabBarShowLabel: false,
               tabBarIcon: ({ focused }) => (
@@ -99,7 +98,7 @@ const BottomTabNavigation = () => {
               tabBarShowLabel: false,
               tabBarIcon: ({ focused }) => (
                 <FontAwesomeIcon
-                  icon={faGears}
+                  icon={faGear}
                   size={20}
                   color={focused ? activeIconColor : inactiveIconColor}
                 />

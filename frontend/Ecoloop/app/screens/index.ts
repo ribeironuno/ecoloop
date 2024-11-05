@@ -1,12 +1,12 @@
 import AvatarScreen from "./home/AvatarScreen";
-import MaterialRecognizerScreen from "./materialRecognizer/MaterialRecognizerScreen";
+import MaterialRecognizerHomeScreen from "./materialRecognizer/MaterialRecognizerHomeScreen";
 import SettingsScreen from "./settings/SettingsScreen";
 import RecyclingScreen from "./recycling/RecyclingHomeScreen";
 
 
 export {
   AvatarScreen,
-  MaterialRecognizerScreen,
+  MaterialRecognizerHomeScreen,
   RecyclingScreen,
   SettingsScreen
 };
