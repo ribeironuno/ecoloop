@@ -1,27 +1,18 @@
 import {
   faCamera,
-<<<<<<< HEAD
   faGear,
-=======
   faGears,
->>>>>>> 8d9166c (#11 Add quiz, user base domain on backend; UI base logic for quiz)
   faRecycle,
   faUser,
 } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
-import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { DefaultTheme, NavigationContainer } from "@react-navigation/native";
-import { Layout, useTheme } from "@ui-kitten/components";
+import {FontAwesomeIcon} from "@fortawesome/react-native-fontawesome";
+import {createBottomTabNavigator} from "@react-navigation/bottom-tabs";
+import {DefaultTheme, NavigationContainer} from "@react-navigation/native";
+import {Layout, useTheme} from "@ui-kitten/components";
 import * as React from "react";
 import AvatarScreen from "../screens/home/AvatarScreen";
-<<<<<<< HEAD
 import SettingsScreen from "../screens/settings/SettingsScreen";
-import { RecyclingStack, MaterialRecognizerStack } from "./stacks";
-=======
-import MaterialRecognizerScreen from "../screens/materialRecognizer/MaterialRecognizerScreen";
-import SettingsScreen from "../screens/settings/SettingsScreen";
-import { RecyclingStack } from "./stacks";
->>>>>>> 8d9166c (#11 Add quiz, user base domain on backend; UI base logic for quiz)
+import {RecyclingStack, MaterialRecognizerStack} from "./stacks";
 
 const BottomTabNavigation = () => {
   const Tab = createBottomTabNavigator();
@@ -39,7 +30,7 @@ const BottomTabNavigation = () => {
   const inactiveIconColor = theme["background-alternative-color-1"];
 
   return (
-    <Layout style={{ flex: 1 }}>
+    <Layout style={{flex: 1}}>
       <NavigationContainer theme={navigationTheme}>
         <Tab.Navigator
           screenOptions={{
@@ -52,14 +43,11 @@ const BottomTabNavigation = () => {
               left: 0,
               shadowColor: theme["background-basic-color-1"],
               shadowOpacity: 0.15,
-              shadowOffset: { width: 0, height: 4 },
+              shadowOffset: {width: 0, height: 4},
               shadowRadius: 10,
               elevation: 5,
-<<<<<<< HEAD
               backgroundColor: "#bab86c",
-=======
-              backgroundColor: theme["background-basic-color-1"],
->>>>>>> 8d9166c (#11 Add quiz, user base domain on backend; UI base logic for quiz)
+              // backgroundColor: theme["background-basic-color-1"],
             },
           }}
         >
@@ -68,7 +56,7 @@ const BottomTabNavigation = () => {
             component={AvatarScreen}
             options={{
               tabBarShowLabel: false,
-              tabBarIcon: ({ focused }) => (
+              tabBarIcon: ({focused}) => (
                 <FontAwesomeIcon
                   icon={faUser}
                   size={20}
@@ -82,7 +70,7 @@ const BottomTabNavigation = () => {
             component={RecyclingStack}
             options={{
               tabBarShowLabel: false,
-              tabBarIcon: ({ focused }) => (
+              tabBarIcon: ({focused}) => (
                 <FontAwesomeIcon
                   icon={faRecycle}
                   size={20}
@@ -93,14 +81,10 @@ const BottomTabNavigation = () => {
           />
           <Tab.Screen
             name="MaterialRecognizerScreen"
-<<<<<<< HEAD
             component={MaterialRecognizerStack}
-=======
-            component={MaterialRecognizerScreen}
->>>>>>> 8d9166c (#11 Add quiz, user base domain on backend; UI base logic for quiz)
             options={{
               tabBarShowLabel: false,
-              tabBarIcon: ({ focused }) => (
+              tabBarIcon: ({focused}) => (
                 <FontAwesomeIcon
                   icon={faCamera}
                   size={20}
@@ -114,13 +98,9 @@ const BottomTabNavigation = () => {
             component={SettingsScreen}
             options={{
               tabBarShowLabel: false,
-              tabBarIcon: ({ focused }) => (
+              tabBarIcon: ({focused}) => (
                 <FontAwesomeIcon
-<<<<<<< HEAD
-                  icon={faGear}
-=======
                   icon={faGears}
->>>>>>> 8d9166c (#11 Add quiz, user base domain on backend; UI base logic for quiz)
                   size={20}
                   color={focused ? activeIconColor : inactiveIconColor}
                 />

@@ -14,6 +14,7 @@ import isep.labdsof.ecoloop.utils.RecycleAndQuizCodeUtils;
 import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Service;
 
+import java.util.Calendar;
 import java.util.Date;
 
 @Service
@@ -73,11 +74,15 @@ public class UserService {
         this.userRepository.save(userDomain);
 
         // Generates and return the recycle activity token so user can respond to the quiz
-        String token = RecycleAndQuizCodeUtils.generateRecyclingToken(userId);
+        Calendar calendar = Calendar.getInstance();
+        calendar.add(Calendar.MINUTE, 5);
+
+        String token = RecycleAndQuizCodeUtils.generateRecyclingToken(userId, calendar.getTime().getTime());
         return RecycleResponse.builder()
                 .updatedUser(new UserDto(userDomain))
                 .xpEarned(RECYCLING_XP)
                 .token(token)
+                .expireAt(calendar.getTime().getTime())
                 .build();
     }
 
