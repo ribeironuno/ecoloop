@@ -12,7 +12,6 @@ import * as React from "react";
 import AvatarScreen from "../screens/home/AvatarScreen";
 import MaterialRecognizerScreen from "../screens/materialRecognizer/MaterialRecognizerScreen";
 import SettingsScreen from "../screens/settings/SettingsScreen";
-import { RecyclingStack } from "./stacks";
 import { RecyclingStack, MaterialRecognizerStack } from "./stacks";
 
 const BottomTabNavigation = () => {

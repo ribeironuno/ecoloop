@@ -12,6 +12,7 @@ import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
+import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.stereotype.Service;
 
 import org.springframework.web.reactive.function.client.WebClient;
@@ -26,6 +27,7 @@ import java.util.*;
 
 @Service
 @Slf4j
+@EnableScheduling
 public class FactNotificationService {
 
     private final WebClient firebaseCloudMessagingWebClient;
@@ -59,7 +61,7 @@ public class FactNotificationService {
         }
     }
 
-    public void callFCM(String deviceToken, FactDomain fact, Oauth2Token oauth2Token) {
+    private void callFCM(String deviceToken, FactDomain fact, Oauth2Token oauth2Token) {
         Notification notification = new Notification("Ajuda o ambiente!", fact.getFact());
         Message message = new Message(deviceToken, notification);
         FirebasePayload payload = new FirebasePayload(message);

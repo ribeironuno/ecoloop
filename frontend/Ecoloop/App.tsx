@@ -10,7 +10,6 @@ import {PermissionsAndroid} from "react-native";
 import PushNotification, {Importance} from "react-native-push-notification";
 import config from "./config"
 import {DarkTheme} from "@react-navigation/native";
-import {useEffect} from "react"
 import {useCameraPermission} from 'react-native-vision-camera';
 
 function HeadlessCheck({isHeadless}: { isHeadless: boolean }) {
