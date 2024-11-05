@@ -1,7 +1,7 @@
 import React, {useState} from "react";
 import {View, SafeAreaView} from "react-native";
 import {Text, Button, useTheme} from "@ui-kitten/components";
-import {useNavigation} from "@react-navigation/native";
+import {useNavigation, useRoute} from "@react-navigation/native";
 import {FontAwesomeIcon} from "@fortawesome/react-native-fontawesome";
 import {faThumbsUp, faThumbsDown} from "@fortawesome/free-solid-svg-icons";
 import Model from "../../components/Model";
@@ -9,8 +9,10 @@ import {Canvas} from "@react-three/fiber/native";
 import useControls from "r3f-native-orbitcontrols";
 
 const SuccessQRScreen = () => {
+  const route = useRoute();
   const navigation = useNavigation();
   const theme = useTheme();
+  const {data} = route.params || {};
 
   const ThumbsUp = () => (
     <FontAwesomeIcon
@@ -73,7 +75,7 @@ const SuccessQRScreen = () => {
         style={{alignItems: "center", paddingVertical: 20, paddingBottom: 40}}
       >
         <Text status="primary" category="h4">
-          Ganhou 20 ecoXP!
+          Ganhou {data.xpEarned} ecoXP!
         </Text>
         <Text category="h6" style={{textAlign: "center", marginVertical: 10}}>
           Quer aumentar o seu prémio ao mesmo tempo que melhora o seu
@@ -90,13 +92,13 @@ const SuccessQRScreen = () => {
           }}
         >
           <Button
-            onPress={() => navigation.navigate("QuizQuestionsScreen")}
+            onPress={() => navigation.navigate("QuizQuestionsScreen", {data})}
             accessoryLeft={ThumbsUp}
           >
             Sim quero!
           </Button>
           <Button
-            onPress={() => navigation.navigate("SuccessQuizScreen")}
+            onPress={() => navigation.navigate("RecyclingHomeScreen")}
             accessoryLeft={ThumbsDown}
             status="danger"
           >
@@ -105,7 +107,8 @@ const SuccessQRScreen = () => {
         </View>
       </View>
     </SafeAreaView>
-  );
+  )
+    ;
 };
 
 export default SuccessQRScreen;

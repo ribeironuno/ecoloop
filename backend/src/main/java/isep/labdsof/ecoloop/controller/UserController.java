@@ -1,8 +1,11 @@
 package isep.labdsof.ecoloop.controller;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
+import isep.labdsof.ecoloop.dtos.QuizResultResponse;
+import isep.labdsof.ecoloop.dtos.RecycleResponse;
 import isep.labdsof.ecoloop.dtos.UserDto;
 import isep.labdsof.ecoloop.exceptions.NotFoundException;
+import isep.labdsof.ecoloop.exceptions.UnauthorizedException;
 import isep.labdsof.ecoloop.services.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,12 +28,23 @@ public class UserController {
         return new ResponseEntity<>(quiz, HttpStatus.OK);
     }
 
-    @PostMapping("/{id}/recycle")
-    public ResponseEntity<UserDto> recycle(
+    @GetMapping("/{id}/recycle")
+    public ResponseEntity<RecycleResponse> recycle(
             @PathVariable String id,
-            @RequestParam("token") String token
+            @RequestParam("qr") String qrString
     ) throws NotFoundException {
-        UserDto quiz = userService.getUserInfo(id);
+        RecycleResponse quiz = userService.recycle(id, qrString);
+        return new ResponseEntity<>(quiz, HttpStatus.OK);
+    }
+
+    @GetMapping("/{id}/respond-quiz")
+    public ResponseEntity<QuizResultResponse> respondQuiz(
+            @PathVariable String id,
+            @RequestParam("token") String token,
+            @RequestParam("question") String question,
+            @RequestParam("answer") int answer
+    ) throws NotFoundException, UnauthorizedException {
+        QuizResultResponse quiz = userService.respondQuiz(id, token, question, answer);
         return new ResponseEntity<>(quiz, HttpStatus.OK);
     }
 
