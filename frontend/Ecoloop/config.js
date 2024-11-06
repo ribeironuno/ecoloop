@@ -4,7 +4,7 @@ const config = {
       API_ENDPOINT: "http://10.0.2.2:9000",
     },
     production: {
-      API_ENDPOINT: "http://localhost:9000",
+      API_ENDPOINT: "http://192.168.1.104:9000",
     },
   };
   

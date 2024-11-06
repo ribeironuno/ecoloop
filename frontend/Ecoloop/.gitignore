@@ -76,10 +76,5 @@ yarn-error.log
 # Expo
 .expo
 dist/
-<<<<<<< HEAD
-web-build/
-
 .env
-=======
-web-build/
->>>>>>> 8d9166c (#11 Add quiz, user base domain on backend; UI base logic for quiz)
+.vscode

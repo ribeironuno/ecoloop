@@ -10,7 +10,7 @@ on:
       - 'backend/**'
   workflow_dispatch:  # This enables manual execution
     branches:
-      - dev    
+      - develop    
 
 jobs: 
   checkout:
