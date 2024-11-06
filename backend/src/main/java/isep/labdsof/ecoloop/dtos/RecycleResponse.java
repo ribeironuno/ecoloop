@@ -13,4 +13,6 @@ public class RecycleResponse {
 
     private String token;
 
+    private long expireAt;
+
 }

@@ -1,18 +1,19 @@
 import {
   faCamera,
   faGear,
+  faGears,
   faRecycle,
   faUser,
 } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
-import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { DefaultTheme, NavigationContainer } from "@react-navigation/native";
-import { Layout, useTheme } from "@ui-kitten/components";
+import {FontAwesomeIcon} from "@fortawesome/react-native-fontawesome";
+import {createBottomTabNavigator} from "@react-navigation/bottom-tabs";
+import {DefaultTheme, NavigationContainer} from "@react-navigation/native";
+import {Layout, useTheme} from "@ui-kitten/components";
 import * as React from "react";
 import AvatarScreen from "../screens/home/AvatarScreen";
 import MaterialRecognizerScreen from "../screens/materialRecognizer/MaterialRecognizerScreen";
 import SettingsScreen from "../screens/settings/SettingsScreen";
-import { RecyclingStack, MaterialRecognizerStack } from "./stacks";
+import {RecyclingStack, MaterialRecognizerStack} from "./stacks";
 
 const BottomTabNavigation = () => {
   const Tab = createBottomTabNavigator();
@@ -30,7 +31,7 @@ const BottomTabNavigation = () => {
   const inactiveIconColor = theme["background-alternative-color-1"];
 
   return (
-    <Layout style={{ flex: 1 }}>
+    <Layout style={{flex: 1}}>
       <NavigationContainer theme={navigationTheme}>
         <Tab.Navigator
           screenOptions={{
@@ -43,10 +44,11 @@ const BottomTabNavigation = () => {
               left: 0,
               shadowColor: theme["background-basic-color-1"],
               shadowOpacity: 0.15,
-              shadowOffset: { width: 0, height: 4 },
+              shadowOffset: {width: 0, height: 4},
               shadowRadius: 10,
               elevation: 5,
-              backgroundColor: theme["background-basic-color-1"],
+              backgroundColor: "#bab86c",
+              // backgroundColor: theme["background-basic-color-1"],
             },
           }}
         >
@@ -55,7 +57,7 @@ const BottomTabNavigation = () => {
             component={AvatarScreen}
             options={{
               tabBarShowLabel: false,
-              tabBarIcon: ({ focused }) => (
+              tabBarIcon: ({focused}) => (
                 <FontAwesomeIcon
                   icon={faUser}
                   size={20}
@@ -69,7 +71,7 @@ const BottomTabNavigation = () => {
             component={RecyclingStack}
             options={{
               tabBarShowLabel: false,
-              tabBarIcon: ({ focused }) => (
+              tabBarIcon: ({focused}) => (
                 <FontAwesomeIcon
                   icon={faRecycle}
                   size={20}
@@ -83,7 +85,7 @@ const BottomTabNavigation = () => {
             component={MaterialRecognizerStack}
             options={{
               tabBarShowLabel: false,
-              tabBarIcon: ({ focused }) => (
+              tabBarIcon: ({focused}) => (
                 <FontAwesomeIcon
                   icon={faCamera}
                   size={20}
@@ -97,9 +99,9 @@ const BottomTabNavigation = () => {
             component={SettingsScreen}
             options={{
               tabBarShowLabel: false,
-              tabBarIcon: ({ focused }) => (
+              tabBarIcon: ({focused}) => (
                 <FontAwesomeIcon
-                  icon={faGear}
+                  icon={faGears}
                   size={20}
                   color={focused ? activeIconColor : inactiveIconColor}
                 />

@@ -8,10 +8,7 @@ import java.util.*;
 
 public class RecycleAndQuizCodeUtils {
 
-    public static String generateRecyclingToken(String userId) {
-        Calendar calendar = Calendar.getInstance();
-        calendar.add(Calendar.MINUTE, 5);
-
+    public static String generateRecyclingToken(String userId, long expiresAt) {
         // Build token
         StringBuilder sb = new StringBuilder();
         sb.append("id=");
@@ -19,10 +16,9 @@ public class RecycleAndQuizCodeUtils {
         sb.append(";user=");
         sb.append(userId);
         sb.append(";expiresAt=");
-        sb.append(calendar.getTime().getTime());
+        sb.append(expiresAt);
 
         // todo: encrypt with our rsa key
-
         return sb.toString();
     }
 

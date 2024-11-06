@@ -76,6 +76,5 @@ yarn-error.log
 # Expo
 .expo
 dist/
-web-build/
-
 .env
+.vscode

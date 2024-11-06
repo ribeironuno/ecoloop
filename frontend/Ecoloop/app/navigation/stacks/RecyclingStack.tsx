@@ -20,17 +20,17 @@ const RecyclingStack = () => {
       <Stack.Screen
         name="SuccessQRScreen"
         component={SuccessQRScreen}
-        options={{title: ""}}
+        options={{headerShown: false}}
       />
       <Stack.Screen
         name="SuccessQuizScreen"
         component={SuccessQuizScreen}
-        options={{title: ""}}
+        options={{headerShown: false}}
       />
       <Stack.Screen
         name="QuizQuestionsScreen"
         component={QuizQuestionsScreen}
-        options={{title: ""}}
+        options={{headerShown: false}}
       />
     </Stack.Navigator>
   );

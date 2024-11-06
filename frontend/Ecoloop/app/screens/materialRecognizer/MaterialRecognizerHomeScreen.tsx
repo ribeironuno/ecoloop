@@ -7,6 +7,7 @@ import {FontAwesomeIcon} from "@fortawesome/react-native-fontawesome";
 import {Button, useTheme} from "@ui-kitten/components";
 import {useNavigation} from "@react-navigation/native";
 import RNFS from 'react-native-fs';
+// @ts-ignore
 import { MR_API_KEY } from '@env';
 
 
