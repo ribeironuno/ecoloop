@@ -1,4 +1,4 @@
-package isep.labdsof.ecoloop.model.user;
+package isep.labdsof.ecoloop.model;
 
 import lombok.Data;
 

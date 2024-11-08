@@ -1,11 +1,9 @@
 package isep.labdsof.ecoloop.dtos;
 
-import isep.labdsof.ecoloop.model.user.UserDomain;
-import lombok.Data;
+import isep.labdsof.ecoloop.model.UserDomain;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.springframework.data.mongodb.core.mapping.Document;
 
 @Getter
 @Setter

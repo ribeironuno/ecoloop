@@ -1,7 +1,7 @@
 package isep.labdsof.ecoloop.bootstrap;
 
-import isep.labdsof.ecoloop.model.user.EcoMonthProgressDomain;
-import isep.labdsof.ecoloop.model.user.UserDomain;
+import isep.labdsof.ecoloop.model.EcoMonthProgressDomain;
+import isep.labdsof.ecoloop.model.UserDomain;
 import isep.labdsof.ecoloop.repositories.UserRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Configuration;
