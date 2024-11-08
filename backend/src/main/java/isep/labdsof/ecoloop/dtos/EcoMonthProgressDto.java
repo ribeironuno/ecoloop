@@ -1,6 +1,6 @@
 package isep.labdsof.ecoloop.dtos;
 
-import isep.labdsof.ecoloop.model.user.EcoMonthProgressDomain;
+import isep.labdsof.ecoloop.model.EcoMonthProgressDomain;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
