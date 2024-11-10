@@ -15,6 +15,9 @@ on:
       - develop
     paths:
       - 'frontend/**'
+  workflow_dispatch:  # This enables manual execution
+    branches:
+      - develop
 
 jobs:
   checkout:
