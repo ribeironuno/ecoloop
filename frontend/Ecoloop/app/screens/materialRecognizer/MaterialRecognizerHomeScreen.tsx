@@ -1,22 +1,21 @@
-import {Text, View, Pressable} from "native-base";
+import React, {useEffect, useRef, useState} from "react";
+import {Pressable, Text, View} from "native-base";
 import {Camera, useCameraDevice, useCameraPermission} from "react-native-vision-camera";
-import React, {useRef, useEffect, useState} from "react";
-import {ImageBackground, StyleSheet, Image, Linking} from "react-native";
+import {Image, Linking, StyleSheet} from "react-native";
 import {faCamera, faRepeat, faUpload} from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/react-native-fontawesome";
-import {Button, useTheme} from "@ui-kitten/components";
+import {Button, useTheme, Spinner} from "@ui-kitten/components";
 import {useNavigation} from "@react-navigation/native";
 import RNFS from 'react-native-fs';
-// @ts-ignore
-import { MR_API_KEY } from '@env';
-
+import {ROBOFLOW_API_KEY} from '@env';
+import BackgroundContainer from "../../common/BackgroundContainer";
 
 function MaterialRecognizerHomeScreen() {
     const navigation = useNavigation();
-
     const device = useCameraDevice('back');
     const {hasPermission, requestPermission} = useCameraPermission();
     const [photoUri, setPhotoUri] = useState(null);
+    const [loading, setLoading] = useState(false);
     const camera = useRef(null);
 
     const [currentTipIndex, setCurrentTipIndex] = useState(0);
@@ -27,8 +26,6 @@ function MaterialRecognizerHomeScreen() {
     ];
 
     const theme = useTheme();
-
-    //Icons
 
     const cameraIcon = () => (
         <FontAwesomeIcon
@@ -54,13 +51,10 @@ function MaterialRecognizerHomeScreen() {
         />
     );
 
-    // Funtions
-
     const takePhoto = async () => {
         try {
             const photo = await camera.current?.takePhoto();
             setPhotoUri(photo.path);
-            console.log('Photo taken:', photo);
         } catch (error) {
             console.error('Error taking photo:', error);
         }
@@ -71,10 +65,11 @@ function MaterialRecognizerHomeScreen() {
     };
 
     const submitPhoto = async () => {
+        setLoading(true);
         try {
             const image = await RNFS.readFile(photoUri, 'base64');
 
-            const response = await fetch(`https://detect.roboflow.com/plastic-segregation-od/5?api_key=${MR_API_KEY}`, {
+            const response = await fetch(`https://detect.roboflow.com/plastic-segregation-od/5?api_key=${ROBOFLOW_API_KEY}`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/x-www-form-urlencoded",
@@ -86,9 +81,11 @@ function MaterialRecognizerHomeScreen() {
             const material = data.predictions?.[0]?.class ?? "undefined";
 
             setPhotoUri(null);
+            setLoading(false);
             navigation.navigate("MaterialRecognizerResultScreen", {material: material});
         } catch (error) {
             console.error("Error:", error.message);
+            setLoading(false);
         }
     };
 
@@ -104,8 +101,6 @@ function MaterialRecognizerHomeScreen() {
         return () => clearInterval(interval);
     }, []);
 
-    // Validate permission
-
     useEffect(() => {
         if (!hasPermission) {
             requestPermission();
@@ -114,10 +109,7 @@ function MaterialRecognizerHomeScreen() {
 
     if (hasPermission) {
         return (
-            <ImageBackground
-                source={require("../../images/recycling_bg.png")}
-                style={styles.container}
-            >
+            <BackgroundContainer>
                 <Text style={styles.instructionText1}>
                     Aponte a câmara {''}
                     <FontAwesomeIcon
@@ -146,9 +138,18 @@ function MaterialRecognizerHomeScreen() {
                         )}
                     </View>
                 </View>
-                <View
-                    style={{flex: 0.8, justifyContent: "center", alignItems: "center"}}
-                >
+
+                {loading && (
+                    <View style={styles.loadingContainer}>
+                        <Spinner
+                            size='large'
+                            status='basic'
+                            style={styles.greenSpinner}
+                        />
+                    </View>
+                )}
+
+                <View style={{flex: 0.8, justifyContent: "center", alignItems: "center"}}>
                     {!photoUri ? (
                         <Button
                             accessoryLeft={cameraIcon}
@@ -176,15 +177,12 @@ function MaterialRecognizerHomeScreen() {
                         </View>
                     )}
                 </View>
-            </ImageBackground>
+            </BackgroundContainer>
         );
     }
 
     return (
-        <ImageBackground
-            source={require("../../images/recycling_bg.png")}
-            style={styles.container}
-        >
+        <BackgroundContainer>
             <View style={styles.noPermissionContainer}>
                 <Text style={styles.noPermissionText}>Não tem permissão para usar a câmara!</Text>
                 <Pressable onPress={openCameraSettings}>
@@ -195,7 +193,7 @@ function MaterialRecognizerHomeScreen() {
                     resizeMode="cover"
                 />
             </View>
-        </ImageBackground>
+        </BackgroundContainer>
     );
 }
 
@@ -249,6 +247,20 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         marginTop: 15,
         color: "#666666"
+    },
+    loadingContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        backgroundColor: 'transparent',
+    },
+    greenSpinner: {
+        borderColor: 'green',
     },
     photoPreview: {
         width: '100%',

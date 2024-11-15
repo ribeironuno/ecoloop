@@ -5,6 +5,7 @@ import {Image, ImageBackground, StyleSheet, View} from "react-native";
 import {FontAwesomeIcon} from "@fortawesome/react-native-fontawesome";
 import {faThumbsUp} from "@fortawesome/free-solid-svg-icons";
 import {useTheme} from "@ui-kitten/components";
+import BackgroundContainer from "../../common/BackgroundContainer";
 
 
 function MaterialRecognizerResultScreen() {
@@ -64,10 +65,7 @@ function MaterialRecognizerResultScreen() {
     };
 
     return (
-        <ImageBackground
-            source={require("../../images/recycling_bg.png")}
-            style={styles.container}
-        >
+        <BackgroundContainer>
             <Text style={styles.text1}>
                 Parece que o seu material pertence ao contentor:
             </Text>
@@ -93,7 +91,7 @@ function MaterialRecognizerResultScreen() {
                     Feito, obrigado!
                 </Button>
             </View>
-        </ImageBackground>
+        </BackgroundContainer>
     );
 }
 
