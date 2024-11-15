@@ -22,6 +22,24 @@ public class UserController {
         this.userService = userService;
     }
 
+    @PostMapping("/create")
+    public UserDto createUser(
+            @RequestParam String username,
+            @RequestParam String email,
+            @RequestParam String password
+    ) throws IllegalArgumentException {
+        return userService.createUser(username, email, password);
+    }
+
+    @PostMapping("/addAvatarInfo")
+    public UserDto addAvatarInfo(
+            @RequestParam String userId,
+            @RequestParam String token,
+            @RequestParam String avatarId
+    ) throws IllegalArgumentException, NotFoundException {
+        return userService.addAvatarInfoToUser(userId, token, avatarId);
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<UserDto> getUserInfo(@PathVariable String id) throws NotFoundException {
         UserDto quiz = userService.getUserInfo(id);
