@@ -48,4 +48,11 @@ public class UserController {
         return new ResponseEntity<>(quiz, HttpStatus.OK);
     }
 
+    @GetMapping("/{id}/redeem")
+    public ResponseEntity<Void> redeem(@PathVariable String id, @RequestParam("level") int level)
+            throws NotFoundException {
+        this.userService.redeem(id, level);
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
+
 }

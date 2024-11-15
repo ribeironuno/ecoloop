@@ -16,3 +16,22 @@ spring:
       username: ${MONGO_USER}
       password: ${MONGO_PASSWORD}
       authentication-database: admin
+
+game:
+  recyclingXp: 10
+  correctQuizCoefXp: 1.2
+  levelOne:
+    name: "Level One"
+    targetEcoXp: 150
+    rewardId: "00018ea9-bd4b-4e03-b804-1bb56bfe118e"
+    rewardIconUrl: "https://files.readyplayer.me/asset/iconUrl/00018ea9-bd4b-4e03-b804-1bb56bfe118e/f2651d20-73bd-4190-b5bc-01b9e05436d1-1715322312077.png"
+  levelTwo:
+    name: "Level Two"
+    targetEcoXp: 400
+    rewardId: "0038b8a6-b61c-4a5d-8a29-386b71d42082"
+    rewardIconUrl: "https://files.readyplayer.me/asset/iconUrl/0038b8a6-b61c-4a5d-8a29-386b71d42082/28653fbf-577f-42a3-a412-0636cd7838e5-1716651231349.png"
+  levelThree:
+    name: "Level Three"
+    targetEcoXp: 600
+    rewardId: "0a85017e-55fd-44dd-9a63-88e4eae87548"
+    rewardIconUrl: "https://files.readyplayer.me/asset/iconUrl/0a85017e-55fd-44dd-9a63-88e4eae87548/1640090659-facewear-sunglasses-01-1699880532352-1718622733331.png"
