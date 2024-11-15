@@ -10,7 +10,6 @@ import useControls from "r3f-native-orbitcontrols";
 import Model from "../../components/Model";
 import BackgroundContainer from "../../common/BackgroundContainer";
 
-// Canvas Loader with Spinner for 3D Model
 const CanvasLoader = () => {
   const [isCanvasReady, setIsCanvasReady] = useState(false);
   const [OrbitControls] = useControls();

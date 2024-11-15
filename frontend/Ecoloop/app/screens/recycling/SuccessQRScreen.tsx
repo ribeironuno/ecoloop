@@ -6,7 +6,7 @@ import {FontAwesomeIcon} from "@fortawesome/react-native-fontawesome";
 import {faThumbsDown, faThumbsUp} from "@fortawesome/free-solid-svg-icons";
 import {Canvas} from "@react-three/fiber/native";
 import useControls from "r3f-native-orbitcontrols";
-import Model from "../../components/Model";
+import DefaultCharacter from "../../components/Model";
 import BackgroundContainer from "../../common/BackgroundContainer";
 
 const SuccessQRScreen = () => {
@@ -63,7 +63,7 @@ const CanvasLoader = () => {
             rotateSpeed={1.5}
           />
           <ambientLight intensity={1.5}/>
-          <Model scale={[1, 1, 1]}/>
+          <DefaultCharacter scale={[1, 1, 1]}/>
         </Canvas>
       ) : (
         <ActivityIndicator size="large" color={"#bab86c"}/>

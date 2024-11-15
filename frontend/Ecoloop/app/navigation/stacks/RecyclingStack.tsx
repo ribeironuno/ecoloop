@@ -2,6 +2,7 @@ import {createStackNavigator} from "@react-navigation/stack";
 import * as React from "react";
 import {
   QuizQuestionsScreen,
+  ReadingQrCodeScreen,
   RecyclingHomeScreen,
   SuccessQRScreen,
   SuccessQuizScreen
@@ -30,6 +31,11 @@ const RecyclingStack = () => {
       <Stack.Screen
         name="QuizQuestionsScreen"
         component={QuizQuestionsScreen}
+        options={{headerShown: false}}
+      />
+      <Stack.Screen
+        name="ReadingQrCodeScreen"
+        component={ReadingQrCodeScreen}
         options={{headerShown: false}}
       />
     </Stack.Navigator>
