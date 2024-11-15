@@ -4,6 +4,8 @@ import {
   faGears,
   faRecycle,
   faUser,
+  faTrophy,
+  faMagnifyingGlass
 } from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/react-native-fontawesome";
 import {createBottomTabNavigator} from "@react-navigation/bottom-tabs";
@@ -14,6 +16,7 @@ import AvatarScreen from "../screens/home/AvatarScreen";
 import MaterialRecognizerScreen from "../screens/materialRecognizer/MaterialRecognizerScreen";
 import SettingsScreen from "../screens/settings/SettingsScreen";
 import {RecyclingStack, MaterialRecognizerStack} from "./stacks";
+import { MonthlyChallenge } from "../screens/monthlyChallenge";
 
 const BottomTabNavigation = () => {
   const Tab = createBottomTabNavigator();
@@ -67,6 +70,20 @@ const BottomTabNavigation = () => {
             }}
           />
           <Tab.Screen
+            name="MonthlyChallengeScreen"
+            component={MonthlyChallenge}
+            options={{
+              tabBarShowLabel: false,
+              tabBarIcon: ({focused}) => (
+                <FontAwesomeIcon
+                  icon={faTrophy}
+                  size={20}
+                  color={focused ? activeIconColor : inactiveIconColor}
+                />
+              ),
+            }}
+          />
+          <Tab.Screen
             name="RecyclingScreen"
             component={RecyclingStack}
             options={{
@@ -74,7 +91,7 @@ const BottomTabNavigation = () => {
               tabBarIcon: ({focused}) => (
                 <FontAwesomeIcon
                   icon={faRecycle}
-                  size={20}
+                  size={30}
                   color={focused ? activeIconColor : inactiveIconColor}
                 />
               ),
@@ -87,7 +104,7 @@ const BottomTabNavigation = () => {
               tabBarShowLabel: false,
               tabBarIcon: ({focused}) => (
                 <FontAwesomeIcon
-                  icon={faCamera}
+                  icon={faMagnifyingGlass}
                   size={20}
                   color={focused ? activeIconColor : inactiveIconColor}
                 />
