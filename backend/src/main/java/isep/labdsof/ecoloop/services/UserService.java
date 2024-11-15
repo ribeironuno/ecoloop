@@ -3,6 +3,7 @@ package isep.labdsof.ecoloop.services;
 import isep.labdsof.ecoloop.dtos.*;
 import isep.labdsof.ecoloop.exceptions.NotFoundException;
 import isep.labdsof.ecoloop.exceptions.UnauthorizedException;
+import isep.labdsof.ecoloop.model.avatar.AvatarInfoDomain;
 import isep.labdsof.ecoloop.model.quiz.QuizTokenUsed;
 import isep.labdsof.ecoloop.model.EcoMonthProgressDomain;
 import isep.labdsof.ecoloop.model.UserDomain;
@@ -39,6 +40,36 @@ public class UserService {
     public UserDto getUserInfo(String userId) throws NotFoundException {
         UserDomain userDomain = this.userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User not found"));
+
+        return new UserDto(userDomain);
+    }
+
+    public UserDto createUser(String username, String email, String password) {
+        if (userRepository.findByUsername(username).isPresent()) {
+            throw new IllegalArgumentException("Nome de utilizador já existe.");
+        }
+
+        if (userRepository.findByEmail(email).isPresent()) {
+            throw new IllegalArgumentException("Email já existe.");
+        }
+
+        UserDomain newUser = getUserDomain(username, email);
+        userRepository.save(newUser);
+
+        return new UserDto(newUser);
+    }
+
+    public UserDto addAvatarInfoToUser(String userId, String token, String avatarId) throws NotFoundException {
+
+        UserDomain userDomain = this.userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("Utilizador não encontrado"));
+
+        AvatarInfoDomain avatarInfo = new AvatarInfoDomain();
+        avatarInfo.setToken(token);
+        avatarInfo.setAvatarId(avatarId);
+        userDomain.setAvatarInfo(avatarInfo);
+
+        this.userRepository.save(userDomain);
 
         return new UserDto(userDomain);
     }
@@ -129,5 +160,24 @@ public class UserService {
                 .xpEarned(plusXp)
                 .wasCorrect(isCorrect)
                 .build();
+    }
+
+    private static UserDomain getUserDomain(String username, String email) {
+        UserDomain newUser = new UserDomain();
+        newUser.setUsername(username);
+        newUser.setEmail(email);
+        newUser.setPassword("12345");
+
+        EcoMonthProgressDomain monthProgress = new EcoMonthProgressDomain();
+        monthProgress.setMonth(0);
+        monthProgress.setYear(0);
+        monthProgress.setMonthEcoXp(0);
+        newUser.setMonthProgress(monthProgress);
+
+        AvatarInfoDomain avatarInfoDomain = new AvatarInfoDomain();
+        avatarInfoDomain.setToken("");
+        avatarInfoDomain.setAvatarId("");
+        newUser.setAvatarInfo(avatarInfoDomain);
+        return newUser;
     }
 }
