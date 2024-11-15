@@ -79,7 +79,7 @@ function MaterialRecognizerHomeScreen() {
 
             const data = await response.json();
             const material = data.predictions?.[0]?.class ?? "undefined";
-
+            console.log(data)
             setPhotoUri(null);
             setLoading(false);
             navigation.navigate("MaterialRecognizerResultScreen", {material: material});

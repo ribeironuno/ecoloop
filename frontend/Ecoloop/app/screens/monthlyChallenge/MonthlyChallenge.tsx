@@ -79,7 +79,7 @@ const LevelMarker = ({ level, locked }) => {
 };
 
 export default function App() {
-  const userId = "67250887c2e60728c955dbcb";
+  const userId = "6737a9caa26a6418b970f764";
   const [loading, setLoading] = useState(false);
   const [gameData, setGameData] = useState({});
   const [progress, setProgress] = useState(0);

@@ -228,17 +228,16 @@ public class UserService {
         return ecoMonthProgressDomain;
     }
     
-    private static UserDomain getUserDomain(String username, String email) {
+    private UserDomain getUserDomain(String username, String email) {
         UserDomain newUser = new UserDomain();
         newUser.setUsername(username);
         newUser.setEmail(email);
         newUser.setPassword("12345");
 
-        EcoMonthProgressDomain monthProgress = new EcoMonthProgressDomain();
-        monthProgress.setMonth(0);
-        monthProgress.setYear(0);
-        monthProgress.setMonthEcoXp(0);
-        newUser.setMonthProgress(monthProgress);
+        Pair<Integer, Integer> actualYearAndMonth = DateAndTimeUtils.getYearAndMonth();
+        int year = actualYearAndMonth.getFirst();
+        int month = actualYearAndMonth.getSecond();
+        newUser.setMonthProgress(this.resetMonthlyProgress(year, month));
 
         AvatarInfoDomain avatarInfoDomain = new AvatarInfoDomain();
         avatarInfoDomain.setToken("");
