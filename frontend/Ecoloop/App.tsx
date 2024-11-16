@@ -1,15 +1,14 @@
+import React, {useEffect} from "react";
 import {AppRegistry, PermissionsAndroid} from "react-native";
 import {NativeBaseProvider} from "native-base";
-import BottomTabNavigation from "./app/navigation/BottomTabNavigation";
+import {ApplicationProvider} from "@ui-kitten/components";
 import * as eva from "@eva-design/eva";
-import {ApplicationProvider, Layout} from "@ui-kitten/components";
 import light_theme from "./themes/light_theme.json";
 import messaging from "@react-native-firebase/messaging";
-import React, {useEffect} from "react";
 import PushNotification, {Importance} from "react-native-push-notification";
-import config from "./config"
-import {Camera, useCameraPermission} from 'react-native-vision-camera'; // Corrected import for camera permission handling
-
+import config from "./config";
+import {Camera} from "react-native-vision-camera";
+import RootNavigation from "./app/navigation/RootNavigation";
 
 PushNotification.createChannel({
   channelId: "ecoloop",
@@ -38,19 +37,16 @@ async function registerDeviceToken(token: string) {
 }
 
 function App() {
-  // Define state for camera permission status
   const [hasPermission, setHasPermission] = React.useState(false);
 
   useEffect(() => {
     const checkCameraPermission = async () => {
-      // Check if permission is already granted
       const permission = await Camera.getCameraPermissionStatus();
-      if (permission === 'authorized') {
+      if (permission === "authorized") {
         setHasPermission(true);
       } else {
-        // If not granted, request it
         const newPermission = await Camera.requestCameraPermission();
-        setHasPermission(newPermission === 'authorized');
+        setHasPermission(newPermission === "authorized");
       }
     };
 
@@ -58,13 +54,11 @@ function App() {
   }, []);
 
   async function requestUserPermission() {
-    PermissionsAndroid.request(
-      PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS
-    );
+    PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
     const authStatus = await messaging().requestPermission();
     const enabled =
-      authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-      authStatus === messaging.AuthorizationStatus.PROVISIONAL;
+        authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
+        authStatus === messaging.AuthorizationStatus.PROVISIONAL;
 
     if (enabled) {
       console.log("Authorization status:", authStatus);
@@ -77,7 +71,7 @@ function App() {
       const token = await messaging().getToken();
       registerDeviceToken(token);
     } catch (err) {
-      console.log(err)
+      console.log(err);
     }
   }
 
@@ -99,13 +93,11 @@ function App() {
   }, []);
 
   return (
-    <ApplicationProvider {...eva} theme={{...eva.light, ...light_theme}}>
-      <NativeBaseProvider>
-        <Layout style={{flex: 1}}>
-          <BottomTabNavigation/>
-        </Layout>
-      </NativeBaseProvider>
-    </ApplicationProvider>
+      <ApplicationProvider {...eva} theme={{...eva.light, ...light_theme}}>
+        <NativeBaseProvider>
+          <RootNavigation/>
+        </NativeBaseProvider>
+      </ApplicationProvider>
   );
 }
 
