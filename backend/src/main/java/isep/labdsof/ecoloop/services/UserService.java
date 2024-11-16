@@ -1,8 +1,11 @@
 package isep.labdsof.ecoloop.services;
 
+import isep.labdsof.ecoloop.config.ConfigProperties;
 import isep.labdsof.ecoloop.dtos.*;
+import isep.labdsof.ecoloop.exceptions.GameException;
 import isep.labdsof.ecoloop.exceptions.NotFoundException;
 import isep.labdsof.ecoloop.exceptions.UnauthorizedException;
+import isep.labdsof.ecoloop.model.Level;
 import isep.labdsof.ecoloop.model.avatar.AvatarInfoDomain;
 import isep.labdsof.ecoloop.model.quiz.QuizTokenUsed;
 import isep.labdsof.ecoloop.model.EcoMonthProgressDomain;
@@ -15,8 +18,10 @@ import isep.labdsof.ecoloop.utils.RecycleAndQuizCodeUtils;
 import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 
 @Service
 public class UserService {
@@ -27,14 +32,13 @@ public class UserService {
 
     private final QuizService quizService;
 
-    public static int RECYCLING_XP = 10;
+    private final ConfigProperties configProperties;
 
-    public static double CORRECT_QUIZ_COEF_XP = 1.2;
-
-    public UserService(UserRepository userRepository, QuizTokenUsedRepository quizTokenUsedRepository, QuizService quizService) {
+    public UserService(UserRepository userRepository, QuizTokenUsedRepository quizTokenUsedRepository, QuizService quizService, ConfigProperties configProperties) {
         this.userRepository = userRepository;
         this.quizTokenUsedRepository = quizTokenUsedRepository;
         this.quizService = quizService;
+        this.configProperties = configProperties;
     }
 
     public UserDto getUserInfo(String userId) throws NotFoundException {
@@ -88,20 +92,14 @@ public class UserService {
         int month = actualYearAndMonth.getSecond();
 
         EcoMonthProgressDomain ecoMonthProgressDomain = userDomain.getMonthProgress();
-        if (userDomain.getMonthProgress() == null) {
-            ecoMonthProgressDomain = new EcoMonthProgressDomain();
-            ecoMonthProgressDomain.setYear(year);
-            ecoMonthProgressDomain.setMonth(month);
-            ecoMonthProgressDomain.setMonthEcoXp(0);
-        } else if (ecoMonthProgressDomain.getYear() != year || ecoMonthProgressDomain.getMonth() != month) {
-            ecoMonthProgressDomain.setMonthEcoXp(0);
+        if (ecoMonthProgressDomain.getYear() != year || ecoMonthProgressDomain.getMonth() != month) {
+            ecoMonthProgressDomain = this.resetMonthlyProgress(year, month);
+            userDomain.setMonthProgress(ecoMonthProgressDomain);
         }
-
-        // todo: obtain dynamically the points to be rewarded
-
-        ecoMonthProgressDomain.setMonthEcoXp(ecoMonthProgressDomain.getMonthEcoXp() + RECYCLING_XP);
-        userDomain.setTotalEcoXp(userDomain.getTotalEcoXp() + RECYCLING_XP);
-
+        
+        ecoMonthProgressDomain.setMonthEcoXp(ecoMonthProgressDomain.getMonthEcoXp() + configProperties.getRecyclingXp());
+        userDomain.setTotalEcoXp(userDomain.getTotalEcoXp() + configProperties.getRecyclingXp());
+        this.updateMonthlyChallengeProgress(ecoMonthProgressDomain);
         this.userRepository.save(userDomain);
 
         // Generates and return the recycle activity token so user can respond to the quiz
@@ -111,7 +109,7 @@ public class UserService {
         String token = RecycleAndQuizCodeUtils.generateRecyclingToken(userId, calendar.getTime().getTime());
         return RecycleResponse.builder()
                 .updatedUser(new UserDto(userDomain))
-                .xpEarned(RECYCLING_XP)
+                .xpEarned(configProperties.getRecyclingXp())
                 .token(token)
                 .expireAt(calendar.getTime().getTime())
                 .build();
@@ -139,11 +137,12 @@ public class UserService {
         boolean isCorrect = quizService.isAnswerCorrect(questionId, answer);
         int plusXp = 0;
         if (isCorrect) {
-            plusXp = (int) (RECYCLING_XP * CORRECT_QUIZ_COEF_XP - RECYCLING_XP);
+            plusXp = (int) (configProperties.getRecyclingXp() * configProperties.getCorrectQuizCoefXp() - configProperties.getRecyclingXp());
             EcoMonthProgressDomain ecoMonthProgressDomain = userDomain.getMonthProgress();
             ecoMonthProgressDomain.setMonthEcoXp(ecoMonthProgressDomain.getMonthEcoXp() + plusXp);
             userDomain.setTotalEcoXp(userDomain.getTotalEcoXp() + plusXp);
             userDomain.setWonQuizzes(userDomain.getWonQuizzes() + 1);
+            this.updateMonthlyChallengeProgress(ecoMonthProgressDomain); // update eco month progress
             this.userRepository.save(userDomain);
         }
 
@@ -162,17 +161,83 @@ public class UserService {
                 .build();
     }
 
-    private static UserDomain getUserDomain(String username, String email) {
+    public void redeem(String userId, int levelToRedeem) throws NotFoundException {
+        UserDomain userDomain = this.userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+
+        Level targetLevel = userDomain.getMonthProgress().getLevels().stream()
+                .filter(l -> l.getLevelNo() == levelToRedeem)
+                .findFirst()
+                .orElseThrow(() -> new NotFoundException("Level not found"));
+
+        if (!targetLevel.getAchieved()) {
+            throw new GameException("Illegal redeem");
+        }
+
+        targetLevel.setRedeemed(true);
+        this.userRepository.save(userDomain);
+    }
+
+    private void updateMonthlyChallengeProgress(EcoMonthProgressDomain ecoMonthProgressDomain) {
+        for (Level level : ecoMonthProgressDomain.getLevels()) {
+            if (!level.getAchieved() && level.getTargetEcoXp() <= ecoMonthProgressDomain.getMonthEcoXp()) {
+                level.setAchieved(true);
+            }
+        }
+    }
+
+    private EcoMonthProgressDomain resetMonthlyProgress(int year, int month) {
+        EcoMonthProgressDomain ecoMonthProgressDomain = new EcoMonthProgressDomain();
+        ecoMonthProgressDomain.setYear(year);
+        ecoMonthProgressDomain.setMonth(month);
+        ecoMonthProgressDomain.setMonthEcoXp(0);
+
+        Level levelOne = new Level();
+        levelOne.setAchieved(false);
+        levelOne.setLevelNo(1);
+        levelOne.setName(configProperties.getLevelOne().getName());
+        levelOne.setTargetEcoXp(configProperties.getLevelOne().getTargetEcoXp());
+        levelOne.setRewardId(configProperties.getLevelOne().getRewardId());
+        levelOne.setRedeemed(false);
+        levelOne.setRewardIconUrl(configProperties.getLevelOne().getRewardIconUrl());
+
+        Level leveTwo = new Level();
+        leveTwo.setAchieved(false);
+        leveTwo.setLevelNo(2);
+        leveTwo.setName(configProperties.getLevelTwo().getName());
+        leveTwo.setTargetEcoXp(configProperties.getLevelTwo().getTargetEcoXp());
+        leveTwo.setRewardId(configProperties.getLevelTwo().getRewardId());
+        leveTwo.setRedeemed(false);
+        leveTwo.setRewardIconUrl(configProperties.getLevelTwo().getRewardIconUrl());
+
+        Level levelThree = new Level();
+        levelThree.setAchieved(false);
+        levelThree.setLevelNo(3);
+        levelThree.setName(configProperties.getLevelThree().getName());
+        levelThree.setTargetEcoXp(configProperties.getLevelThree().getTargetEcoXp());
+        levelThree.setRewardId(configProperties.getLevelThree().getRewardId());
+        levelThree.setRedeemed(false);
+        levelThree.setRewardIconUrl(configProperties.getLevelThree().getRewardIconUrl());
+
+        List<Level> levels = new ArrayList<>();
+        levels.add(levelOne);
+        levels.add(leveTwo);
+        levels.add(levelThree);
+
+        ecoMonthProgressDomain.setLevels(levels);
+        return ecoMonthProgressDomain;
+    }
+    
+    private UserDomain getUserDomain(String username, String email) {
         UserDomain newUser = new UserDomain();
         newUser.setUsername(username);
         newUser.setEmail(email);
         newUser.setPassword("12345");
 
-        EcoMonthProgressDomain monthProgress = new EcoMonthProgressDomain();
-        monthProgress.setMonth(0);
-        monthProgress.setYear(0);
-        monthProgress.setMonthEcoXp(0);
-        newUser.setMonthProgress(monthProgress);
+        Pair<Integer, Integer> actualYearAndMonth = DateAndTimeUtils.getYearAndMonth();
+        int year = actualYearAndMonth.getFirst();
+        int month = actualYearAndMonth.getSecond();
+        newUser.setMonthProgress(this.resetMonthlyProgress(year, month));
 
         AvatarInfoDomain avatarInfoDomain = new AvatarInfoDomain();
         avatarInfoDomain.setToken("");
