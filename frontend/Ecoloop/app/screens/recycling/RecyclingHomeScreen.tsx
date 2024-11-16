@@ -42,6 +42,7 @@ function RecyclingHomeScreen() {
       const response = await fetch(USER_API);
       if (response.status === 200) {
         const data = await response.json();
+        data.todayRecyclingCount = 2;
         setUserData(data);
       } else {
         setErrorMessage("Houve um pequeno erro, tente novamente.");
@@ -80,20 +81,36 @@ function RecyclingHomeScreen() {
               </Text>
               <Text category="h6" style={{marginTop: 10, textAlign: 'center'}}>
                 {userData.ecoMonthProgressDto.monthEcoXp > 0
-                  ? `Já ganhou ${userData.ecoMonthProgressDto.monthEcoXp} Eco XP este mês!`
+                  ? `Ganhou ${userData.ecoMonthProgressDto.monthEcoXp} Eco XP este mês!`
                   : `Comece a acumular Eco XP e ajude o meio ambiente!`
                 }
               </Text>
             </View>
 
-            <View style={styles.buttonContainer}>
-              <Button
-                onPress={handleQrCodePress}
-                accessoryLeft={() => <QRIcon color={theme["background-basic-color-1"]}/>}
-              >
-                Ler o QR code
-              </Button>
-            </View>
+            {userData.todayRecyclingCount < 2 &&
+                <View style={styles.buttonContainer}>
+                    <Button
+                        onPress={handleQrCodePress}
+                        accessoryLeft={() => <QRIcon color={theme["background-basic-color-1"]}/>}
+                    >
+                        Ler o QR code
+                    </Button>
+                </View>
+            }
+
+            {/*Reached the limit*/}
+            {userData.todayRecyclingCount >= 2 &&
+                <View style={styles.blockedSection}>
+                    <Image style={styles.imgWarning} source={require("../../images/confetti.png")}/>
+                    <Text category="h6" style={{marginTop: 10, textAlign: 'center'}}>
+                        Atingiu o seu limite diário
+                    </Text>
+                    <Text category="h6" style={{marginTop: 2, textAlign: 'center'}}>
+                        de 2 reciclagens!
+                    </Text>
+                </View>
+            }
+
           </>
         )}
 
@@ -123,6 +140,10 @@ const styles = StyleSheet.create({
     width: 300,
     height: 300,
   },
+  imgWarning: {
+    width: 60,
+    height: 60,
+  },
   safeArea: {
     flex: 1,
     justifyContent: "space-between",
@@ -148,6 +169,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 20,
+  },
+  blockedSection: {
+    alignItems: "center",
+    marginTop: 40,
+    paddingBottom: 70,
   },
   buttonContainer: {
     alignItems: "center",
