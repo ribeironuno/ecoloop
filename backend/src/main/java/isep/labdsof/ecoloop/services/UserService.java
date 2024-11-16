@@ -97,6 +97,21 @@ public class UserService {
             ecoMonthProgressDomain.setMonthEcoXp(0);
         }
 
+        // If the last contribution is not from today puts 0
+        if (
+                userDomain.getTodayContributions() != null &&
+                DateAndTimeUtils.isSameDay(new Date(), userDomain.getTodayContributions().getLastContribution())
+        ) {
+            int actualCount = userDomain.getTodayContributions().getCount();
+            if (actualCount >= 2) {
+                throw new IllegalArgumentException("Já fez as contribuições máximas diária!");
+            }
+            userDomain.getTodayContributions().setCount(userDomain.getTodayContributions().getCount() + 1);
+        } else {
+            userDomain.getTodayContributions().setLastContribution(new Date());
+            userDomain.getTodayContributions().setCount(1);
+        }
+
         // todo: obtain dynamically the points to be rewarded
 
         ecoMonthProgressDomain.setMonthEcoXp(ecoMonthProgressDomain.getMonthEcoXp() + RECYCLING_XP);
@@ -173,6 +188,11 @@ public class UserService {
         monthProgress.setYear(0);
         monthProgress.setMonthEcoXp(0);
         newUser.setMonthProgress(monthProgress);
+
+        TodayContributions todayContributions = new TodayContributions();
+        todayContributions.setLastContribution(new Date());
+        todayContributions.setCount(0);
+        newUser.setTodayContributions(todayContributions);
 
         AvatarInfoDomain avatarInfoDomain = new AvatarInfoDomain();
         avatarInfoDomain.setToken("");

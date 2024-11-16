@@ -1,5 +1,6 @@
 package isep.labdsof.ecoloop.model;
 
+import isep.labdsof.ecoloop.dtos.TodayContributions;
 import isep.labdsof.ecoloop.model.avatar.AvatarInfoDomain;
 import lombok.Data;
 import org.springframework.data.annotation.Id;
@@ -29,6 +30,8 @@ public class UserDomain {
     private int totalEcoXp;
 
     private int wonQuizzes;
+
+    private TodayContributions todayContributions;
 
     private EcoMonthProgressDomain monthProgress;
 }
