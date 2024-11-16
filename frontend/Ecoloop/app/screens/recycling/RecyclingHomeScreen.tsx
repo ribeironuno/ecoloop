@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from "react";
-import {Image, ImageBackground, SafeAreaView, StyleSheet, View} from "react-native";
+import {Image, SafeAreaView, StyleSheet, View} from "react-native";
 import {Button, Card, Modal, Text, useTheme} from "@ui-kitten/components";
 import {useNavigation} from "@react-navigation/native";
 import {FontAwesomeIcon} from "@fortawesome/react-native-fontawesome";
@@ -8,7 +8,7 @@ import NetInfo from "@react-native-community/netinfo";
 import config from "../../../config";
 import BackgroundContainer from "../../common/BackgroundContainer";
 
-const USER_ID = "67250887c2e60728c955dbcb";
+const USER_ID = "6737a9caa26a6418b970f764";
 const API_ENDPOINT = config.API_ENDPOINT;
 const USER_API = `${API_ENDPOINT}/user/${USER_ID}`;
 
@@ -42,7 +42,6 @@ function RecyclingHomeScreen() {
       const response = await fetch(USER_API);
       if (response.status === 200) {
         const data = await response.json();
-        data.todayRecyclingCount = 2;
         setUserData(data);
       } else {
         setErrorMessage("Houve um pequeno erro, tente novamente.");
@@ -87,7 +86,7 @@ function RecyclingHomeScreen() {
               </Text>
             </View>
 
-            {userData.todayRecyclingCount < 2 &&
+            {userData.todayContributions < 2 &&
                 <View style={styles.buttonContainer}>
                     <Button
                         onPress={handleQrCodePress}
@@ -99,7 +98,7 @@ function RecyclingHomeScreen() {
             }
 
             {/*Reached the limit*/}
-            {userData.todayRecyclingCount >= 2 &&
+            {userData.todayContributions >= 2 &&
                 <View style={styles.blockedSection}>
                     <Image style={styles.imgWarning} source={require("../../images/confetti.png")}/>
                     <Text category="h6" style={{marginTop: 10, textAlign: 'center'}}>

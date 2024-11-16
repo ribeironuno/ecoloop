@@ -2,6 +2,8 @@ package isep.labdsof.ecoloop.model;
 
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 public class EcoMonthProgressDomain {
 
@@ -11,4 +13,5 @@ public class EcoMonthProgressDomain {
 
     private int monthEcoXp;
 
+    private List<Level> levels;
 }

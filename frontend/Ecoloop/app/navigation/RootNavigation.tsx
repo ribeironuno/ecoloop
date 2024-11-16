@@ -12,7 +12,7 @@ function RootNavigation() {
         <NavigationContainer independent={true}>
             <Stack.Navigator
                 screenOptions={{headerShown: false}}
-                initialRouteName={"BottomTabNavigation"}
+                initialRouteName={"AuthStack"}
             >
                 <Stack.Screen
                     name="BottomTabNavigation"

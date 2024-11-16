@@ -90,7 +90,7 @@ const QuizQuestionScreen = () => {
   const submitAnswer = async (index) => {
     try {
       const response = await fetch(
-        `${config.API_ENDPOINT}/user/67250887c2e60728c955dbcb/respond-quiz?token=${data.token}&question=${questionData.id}&answer=${index}`
+        `${config.API_ENDPOINT}/user/6737a9caa26a6418b970f764/respond-quiz?token=${data.token}&question=${questionData.id}&answer=${index}`
       );
       return await response.json();
     } catch (error) {

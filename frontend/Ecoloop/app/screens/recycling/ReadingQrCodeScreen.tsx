@@ -11,7 +11,7 @@ import {Camera, useCameraDevice, useCameraPermission, useCodeScanner} from "reac
 import {Pressable} from "native-base";
 import {useAppState} from '@react-native-community/hooks'
 
-const USER_ID = "67250887c2e60728c955dbcb";
+const USER_ID = "6737a9caa26a6418b970f764";
 const API_ENDPOINT = config.API_ENDPOINT;
 const RECYCLE_API = `${API_ENDPOINT}/user/${USER_ID}/recycle?qr=`;
 
@@ -77,7 +77,6 @@ function RecyclingHomeScreen() {
       console.error("Error in recycle operation:", error);
       setErrorMessage("Houve um pequeno erro, tente novamente.");
       setErrorVisible(true);
-    } finally {
       setScanning(false);
     }
   };

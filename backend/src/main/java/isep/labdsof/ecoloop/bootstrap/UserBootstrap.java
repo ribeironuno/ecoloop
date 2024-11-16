@@ -1,11 +1,19 @@
 package isep.labdsof.ecoloop.bootstrap;
 
+import isep.labdsof.ecoloop.config.ConfigProperties;
+import isep.labdsof.ecoloop.dtos.TodayContributions;
 import isep.labdsof.ecoloop.model.EcoMonthProgressDomain;
+import isep.labdsof.ecoloop.model.Level;
 import isep.labdsof.ecoloop.model.UserDomain;
+import isep.labdsof.ecoloop.model.avatar.AvatarInfoDomain;
 import isep.labdsof.ecoloop.repositories.UserRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 
 @Configuration
 public class UserBootstrap implements CommandLineRunner {
@@ -14,17 +22,22 @@ public class UserBootstrap implements CommandLineRunner {
 
     private final PasswordEncoder passwordEncoder;
 
-    public UserBootstrap(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    private final ConfigProperties configProperties;
+
+    public UserBootstrap(UserRepository userRepository, PasswordEncoder passwordEncoder, ConfigProperties configProperties) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.configProperties = configProperties;
     }
 
     private final static String password = "password";
 
     @Override
     public void run(String... args) throws Exception {
+        List<Level> levels = getLevels();
+
         UserDomain user1 = new UserDomain();
-        user1.setId("67250887c2e60728c955dbcb");
+        user1.setId("6737a9caa26a6418b970f764");
         user1.setUsername("bob");
         user1.setPassword(passwordEncoder.encode(password));
         user1.setEmail("bob@example.com");
@@ -34,7 +47,16 @@ public class UserBootstrap implements CommandLineRunner {
         ecoMonthProgressDomain1.setMonth(11);
         ecoMonthProgressDomain1.setYear(2024);
         ecoMonthProgressDomain1.setMonthEcoXp(100);
+        ecoMonthProgressDomain1.setLevels(levels);
         user1.setMonthProgress(ecoMonthProgressDomain1);
+        TodayContributions todayContributions = new TodayContributions();
+        todayContributions.setLastContribution(new Date());
+        todayContributions.setCount(0);
+        user1.setTodayContributions(todayContributions);
+        AvatarInfoDomain avatarInfo = new AvatarInfoDomain();
+        avatarInfo.setAvatarId("avatar-id");
+        avatarInfo.setToken("token-id");
+        user1.setAvatarInfo(avatarInfo);
 
         UserDomain user2 = new UserDomain();
         user2.setId("67250888c2e60728c955dbcc");
@@ -47,10 +69,48 @@ public class UserBootstrap implements CommandLineRunner {
         ecoMonthProgressDomain2.setMonth(11);
         ecoMonthProgressDomain2.setYear(2024);
         ecoMonthProgressDomain2.setMonthEcoXp(100);
+        ecoMonthProgressDomain2.setLevels(levels);
         user2.setMonthProgress(ecoMonthProgressDomain2);
+        user2.setTodayContributions(todayContributions);
+        user2.setAvatarInfo(avatarInfo);
 
         addUserIfNotExists(user1);
         addUserIfNotExists(user2);
+    }
+
+    private List<Level> getLevels() {
+        Level levelOne = new Level();
+        levelOne.setAchieved(false);
+        levelOne.setLevelNo(1);
+        levelOne.setName(configProperties.getLevelOne().getName());
+        levelOne.setTargetEcoXp(configProperties.getLevelOne().getTargetEcoXp());
+        levelOne.setRewardId(configProperties.getLevelOne().getRewardId());
+        levelOne.setRedeemed(false);
+        levelOne.setRewardIconUrl(configProperties.getLevelOne().getRewardIconUrl());
+
+        Level leveTwo = new Level();
+        leveTwo.setAchieved(false);
+        leveTwo.setLevelNo(2);
+        leveTwo.setName(configProperties.getLevelTwo().getName());
+        leveTwo.setTargetEcoXp(configProperties.getLevelTwo().getTargetEcoXp());
+        leveTwo.setRewardId(configProperties.getLevelTwo().getRewardId());
+        leveTwo.setRedeemed(false);
+        leveTwo.setRewardIconUrl(configProperties.getLevelTwo().getRewardIconUrl());
+
+        Level levelThree = new Level();
+        levelThree.setAchieved(false);
+        levelThree.setLevelNo(3);
+        levelThree.setName(configProperties.getLevelThree().getName());
+        levelThree.setTargetEcoXp(configProperties.getLevelThree().getTargetEcoXp());
+        levelThree.setRewardId(configProperties.getLevelThree().getRewardId());
+        levelThree.setRedeemed(false);
+        levelThree.setRewardIconUrl(configProperties.getLevelThree().getRewardIconUrl());
+
+        List<Level> levels = new ArrayList<>();
+        levels.add(levelOne);
+        levels.add(leveTwo);
+        levels.add(levelThree);
+        return levels;
     }
 
     private void addUserIfNotExists(UserDomain user) {
