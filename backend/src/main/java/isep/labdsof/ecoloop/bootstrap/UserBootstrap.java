@@ -1,15 +1,18 @@
 package isep.labdsof.ecoloop.bootstrap;
 
 import isep.labdsof.ecoloop.config.ConfigProperties;
+import isep.labdsof.ecoloop.dtos.TodayContributions;
 import isep.labdsof.ecoloop.model.EcoMonthProgressDomain;
 import isep.labdsof.ecoloop.model.Level;
 import isep.labdsof.ecoloop.model.UserDomain;
+import isep.labdsof.ecoloop.model.avatar.AvatarInfoDomain;
 import isep.labdsof.ecoloop.repositories.UserRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 @Configuration
@@ -34,7 +37,7 @@ public class UserBootstrap implements CommandLineRunner {
         List<Level> levels = getLevels();
 
         UserDomain user1 = new UserDomain();
-        user1.setId("67250887c2e60728c955dbcb");
+        user1.setId("6737a9caa26a6418b970f764");
         user1.setUsername("bob");
         user1.setPassword(passwordEncoder.encode(password));
         user1.setEmail("bob@example.com");
@@ -46,6 +49,14 @@ public class UserBootstrap implements CommandLineRunner {
         ecoMonthProgressDomain1.setMonthEcoXp(100);
         ecoMonthProgressDomain1.setLevels(levels);
         user1.setMonthProgress(ecoMonthProgressDomain1);
+        TodayContributions todayContributions = new TodayContributions();
+        todayContributions.setLastContribution(new Date());
+        todayContributions.setCount(0);
+        user1.setTodayContributions(todayContributions);
+        AvatarInfoDomain avatarInfo = new AvatarInfoDomain();
+        avatarInfo.setAvatarId("avatar-id");
+        avatarInfo.setToken("token-id");
+        user1.setAvatarInfo(avatarInfo);
 
         UserDomain user2 = new UserDomain();
         user2.setId("67250888c2e60728c955dbcc");
@@ -60,6 +71,8 @@ public class UserBootstrap implements CommandLineRunner {
         ecoMonthProgressDomain2.setMonthEcoXp(100);
         ecoMonthProgressDomain2.setLevels(levels);
         user2.setMonthProgress(ecoMonthProgressDomain2);
+        user2.setTodayContributions(todayContributions);
+        user2.setAvatarInfo(avatarInfo);
 
         addUserIfNotExists(user1);
         addUserIfNotExists(user2);

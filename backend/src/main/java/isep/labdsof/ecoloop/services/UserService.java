@@ -80,7 +80,7 @@ public class UserService {
 
     public RecycleResponse recycle(String userId, String qrCodeString) throws NotFoundException {
         UserDomain userDomain = this.userRepository.findById(userId)
-                .orElseThrow(() -> new NotFoundException("User not found"));
+                .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
 
         // Validates the QR code info
         QRCodeInfo qrCodeRequest = QRCodeUtils.convertQRString(qrCodeString);
@@ -96,7 +96,20 @@ public class UserService {
             ecoMonthProgressDomain = this.resetMonthlyProgress(year, month);
             userDomain.setMonthProgress(ecoMonthProgressDomain);
         }
-        
+
+        // If the last contribution is not from today puts 0
+        boolean isSameDay = DateAndTimeUtils.isSameDay(new Date(), userDomain.getTodayContributions().getLastContribution());
+        if (userDomain.getTodayContributions() != null && isSameDay) {
+            int actualCount = userDomain.getTodayContributions().getCount();
+            if (actualCount >= 2) {
+                throw new IllegalArgumentException("Já fez as contribuições máximas diária!");
+            }
+            userDomain.getTodayContributions().setCount(userDomain.getTodayContributions().getCount() + 1);
+        } else {
+            userDomain.getTodayContributions().setLastContribution(new Date());
+            userDomain.getTodayContributions().setCount(1);
+        }
+
         ecoMonthProgressDomain.setMonthEcoXp(ecoMonthProgressDomain.getMonthEcoXp() + configProperties.getRecyclingXp());
         userDomain.setTotalEcoXp(userDomain.getTotalEcoXp() + configProperties.getRecyclingXp());
         this.updateMonthlyChallengeProgress(ecoMonthProgressDomain);
@@ -227,7 +240,7 @@ public class UserService {
         ecoMonthProgressDomain.setLevels(levels);
         return ecoMonthProgressDomain;
     }
-    
+
     private UserDomain getUserDomain(String username, String email) {
         UserDomain newUser = new UserDomain();
         newUser.setUsername(username);
@@ -238,6 +251,11 @@ public class UserService {
         int year = actualYearAndMonth.getFirst();
         int month = actualYearAndMonth.getSecond();
         newUser.setMonthProgress(this.resetMonthlyProgress(year, month));
+
+        TodayContributions todayContributions = new TodayContributions();
+        todayContributions.setLastContribution(new Date());
+        todayContributions.setCount(0);
+        newUser.setTodayContributions(todayContributions);
 
         AvatarInfoDomain avatarInfoDomain = new AvatarInfoDomain();
         avatarInfoDomain.setToken("");
