@@ -1,12 +1,31 @@
-import React from "react";
-import { View, Text } from "native-base";
+import React, {useEffect, useState} from "react";
+import {Text} from "native-base";
+import BackgroundContainer from "../../common/BackgroundContainer";
+import {getAvatarIdFromDatabase} from "../../database/database"
 
 function AvatarScreen() {
-  return (
-    <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-      <Text>Avatar!</Text>
-    </View>
-  );
+
+    const [avatarId, setAvatarId] = useState(null);
+
+    useEffect(() => {
+        const getAvatarId = async () => {
+            try {
+                const fetchedAvatarId = await getAvatarIdFromDatabase();
+                setAvatarId(fetchedAvatarId)
+
+            } catch (error) {
+                console.error('Error getting avatar ID:', error.message);
+            }
+        };
+
+        getAvatarId();
+    }, []);
+
+    return (
+        <BackgroundContainer>
+            <Text>{avatarId}</Text>
+        </BackgroundContainer>
+    );
 }
 
 export default AvatarScreen;
