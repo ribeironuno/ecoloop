@@ -29,9 +29,6 @@ function RegisterScreen({navigation}: NativeStackScreenProps<any>) {
                 await saveTokenToDatabase(rpmRegisterData.data.token);
                 await saveUserIdToDatabase(registerData.id);
 
-                console.log('Saving token:', rpmRegisterData.data.token);
-                console.log('Saving user ID:', registerData.id);
-
                 // Reset state and navigate
                 setLoading(false);
                 setUsername('');
