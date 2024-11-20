@@ -245,7 +245,7 @@ public class UserService {
         UserDomain newUser = new UserDomain();
         newUser.setUsername(username);
         newUser.setEmail(email);
-        newUser.setPassword("12345");
+        newUser.setPassword("password");
 
         Pair<Integer, Integer> actualYearAndMonth = DateAndTimeUtils.getYearAndMonth();
         int year = actualYearAndMonth.getFirst();

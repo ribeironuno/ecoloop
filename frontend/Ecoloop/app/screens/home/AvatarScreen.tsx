@@ -1,12 +1,13 @@
 import React from "react";
-import { View, Text } from "native-base";
+import {Text} from "native-base";
+import BackgroundContainer from "../../common/BackgroundContainer";
 
 function AvatarScreen() {
-  return (
-    <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-      <Text>Avatar!</Text>
-    </View>
-  );
+    return (
+        <BackgroundContainer>
+            <Text>Avatar!</Text>
+        </BackgroundContainer>
+    );
 }
 
 export default AvatarScreen;
