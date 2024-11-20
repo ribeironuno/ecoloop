@@ -8,13 +8,15 @@ const config = {
         RPM_SUBDOMAIN: `${RPM_SUBDOMAIN}`,
         API_ENDPOINT: `http://${BACKEND_IP}:9000`,
         RPM_APP_ENDPOINT: `https://${RPM_SUBDOMAIN}.readyplayer.me`,
-        RPM_ENDPOINT: "https://api.readyplayer.me"
+        RPM_ENDPOINT: "https://api.readyplayer.me",
+        RPM_MODELS_ENDPOINT: "https://models.readyplayer.me"
     },
     production: {
         RPM_SUBDOMAIN: `${RPM_SUBDOMAIN}`,
         API_ENDPOINT: `http://${BACKEND_IP}:9000`,
         RPM_APP_ENDPOINT: `https://${RPM_SUBDOMAIN}.readyplayer.me`,
-        RPM_ENDPOINT: "https://api.readyplayer.me"
+        RPM_ENDPOINT: "https://api.readyplayer.me",
+        RPM_MODELS_ENDPOINT: "https://models.readyplayer.me"
     }
 };
 

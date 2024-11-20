@@ -3,6 +3,7 @@ import config from "../../config";
 const RPM_ENDPOINT = config.RPM_ENDPOINT;
 const RPM_SUBDOMAIN = config.RPM_SUBDOMAIN;
 const RPM_APP_ENDPOINT = config.RPM_APP_ENDPOINT;
+const RPM_MODELS_ENDPOINT = config.RPM_MODELS_ENDPOINT;
 
 const TEMPLATES_ENDPOINT = `${RPM_ENDPOINT}/v2/avatars/templates`;
 const CREATE_USER_ENDPOINT_RPM = `${RPM_APP_ENDPOINT}/api/users`;
@@ -92,4 +93,11 @@ export async function saveAvatarPermanently(token: string, avatarId: string) {
     }
 
     return response.json();
+}
+
+/**
+ * Fetches avatar full body PNG image.
+ */
+export function fetchAvatarFullBodyImage(avatarId: string) {
+    return `${RPM_MODELS_ENDPOINT}/${avatarId}.png?camera=fullbody&expression=happy&pose=thumbs-up`;
 }

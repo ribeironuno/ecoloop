@@ -36,7 +36,6 @@ export const saveUserDataToDatabase = async (token, user_id, avatar_id) => {
             `INSERT OR REPLACE INTO users (id, token, user_id, avatar_id) VALUES (1, ?, ?, ?);`,
             [token, user_id, avatar_id]
         );
-        console.log("User data saved successfully:", { token, user_id, avatar_id });
     } catch (error) {
         console.error("Error saving user data to database:", error);
     }
@@ -49,7 +48,6 @@ export const getUserDataFromDatabase = async (field) => {
         const result = await db.executeSql(`SELECT ${field} FROM users WHERE id = 1;`);
         if (result[0]?.rows?.length > 0) {
             const value = result[0].rows.item(0)[field];
-            console.log(`Retrieved ${field}:`, value);
             return value;
         } else {
             console.warn(`${field} not found in the database.`);
