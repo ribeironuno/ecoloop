@@ -12,8 +12,9 @@ import { faLock, faRecycle, faUnlock } from "@fortawesome/free-solid-svg-icons";
 import BackgroundContainer from "../../common/BackgroundContainer";
 import config from "../../../config";
 import { useIsFocused } from "@react-navigation/native";
+import { getUserIdFromDatabase } from "../../database/database";
 
-const Item = ({ image, redeemed, locked }) => {
+const Item = ({ image, redeemed, locked, onClick }) => {
   return (
     <View style={[styles.item]}>
       {locked && (
@@ -30,9 +31,9 @@ const Item = ({ image, redeemed, locked }) => {
         </View>
       )}
 
-      <Image source={{uri: image}} style={styles.itemImage} />
+      <Image source={{ uri: image }} style={styles.itemImage} />
       {!redeemed && !locked && (
-        <TouchableOpacity style={styles.claimButton}>
+        <TouchableOpacity onPress={onClick} style={styles.claimButton}>
           <Text style={styles.claimText}>Resgatar</Text>
         </TouchableOpacity>
       )}
@@ -79,33 +80,59 @@ const LevelMarker = ({ level, locked }) => {
 };
 
 export default function App() {
-  const userId = "6737a9caa26a6418b970f764";
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [gameData, setGameData] = useState({});
   const [progress, setProgress] = useState(0);
   const [xpNextLevel, setXpNextLevel] = useState(0);
   const isFocused = useIsFocused();
+  const [userId, setUserId] = useState();
 
   useEffect(() => {
+    setLoading(true);
+    
     if (!isFocused) {
       return;
     }
 
-    setLoading(true);
-
-    fetch(config.API_ENDPOINT + `/user/${userId}`, {
-      method: "get",
-    })
-      .then(async (response) => {
-        const result = await response.json();
-        loadData(result);
-        await new Promise((resolve) => setTimeout(resolve, 500));
-        setLoading(false);
+    getUserIdFromDatabase().then((id) => {
+      setUserId(id)
+      fetch(config.API_ENDPOINT + `/user/${userId}`, {
+        method: "get",
       })
-      .catch(() => {
-        setLoading(false);
-      });
+        .then(async (response) => {
+          const result = await response.json();
+          loadData(result);
+          await new Promise((resolve) => setTimeout(resolve, 500));
+          setLoading(false);
+        })
+        .catch(() => {
+          setLoading(false);
+        });
+    });
+
   }, [isFocused]);
+
+  function redeem(level) {
+    setLoading(true);
+    
+    fetch(config.API_ENDPOINT + `/user/${userId}/redeem?level=${level}`, {
+      method: "get",
+    }).then(() => {
+      fetch(config.API_ENDPOINT + `/user/${userId}`, {
+        method: "get",
+      })
+        .then(async (response) => {
+          const result = await response.json();
+          loadData(result);
+          await new Promise((resolve) => setTimeout(resolve, 500));
+          setLoading(false);
+        })
+        .catch(() => {
+          console.log("HERE")
+          setLoading(false);
+        });
+    });
+  }
 
   function loadData(data) {
     let levelOne = data.ecoMonthProgressDto.levels.filter(
@@ -118,7 +145,7 @@ export default function App() {
       (l) => l.levelNo == 3
     )[0];
 
-    console.log(levelOne)
+    console.log(levelTwo);
 
     setGameData({
       monthEcoXp: data.ecoMonthProgressDto.monthEcoXp,
@@ -134,7 +161,7 @@ export default function App() {
       );
     } else if (
       data.ecoMonthProgressDto.monthEcoXp >= levelOne.targetEcoXp &&
-      data.ecoMonthProgressDto.monthEcoXp <= levelTwo.targetEcoXp
+      data.ecoMonthProgressDto.monthEcoXp < levelTwo.targetEcoXp
     ) {
       let subBarTotalXp = levelTwo.targetEcoXp - levelOne.targetEcoXp;
       let subBarAchievedXp =
@@ -144,7 +171,7 @@ export default function App() {
         levelTwo.targetEcoXp - data.ecoMonthProgressDto.monthEcoXp
       );
     } else if (
-      data.ecoMonthProgressDto.monthEcoXp > levelTwo.targetEcoXp &&
+      data.ecoMonthProgressDto.monthEcoXp >= levelTwo.targetEcoXp &&
       data.ecoMonthProgressDto.monthEcoXp <= levelThree.targetEcoXp
     ) {
       let subBarTotalXp = levelThree.targetEcoXp - levelTwo.targetEcoXp;
@@ -159,10 +186,13 @@ export default function App() {
     }
   }
 
-  function getMonthDaysLeft(){
+  function getMonthDaysLeft() {
     let date = new Date();
-    return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate() - date.getDate();
-}
+    return (
+      new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate() -
+      date.getDate()
+    );
+  }
 
   return (
     <BackgroundContainer>
@@ -240,7 +270,8 @@ export default function App() {
                     (gameData?.monthEcoXp ?? 0) <
                     (gameData?.levelOne?.targetEcoXp ?? 0)
                   }
-                  redeemed={false}
+                  redeemed={gameData?.levelOne?.redeemed ?? false}
+                  onClick={() => redeem(1)}
                 />
                 <Item
                   image={gameData?.levelTwo?.rewardIconUrl ?? ""}
@@ -248,7 +279,8 @@ export default function App() {
                     (gameData?.monthEcoXp ?? 0) <
                     (gameData?.levelTwo?.targetEcoXp ?? 0)
                   }
-                  redeemed={false}
+                  redeemed={gameData?.levelTwo?.redeemed ?? false}
+                  onClick={() => redeem(2)}
                 />
                 <Item
                   image={gameData?.levelThree?.rewardIconUrl ?? ""}
@@ -256,7 +288,8 @@ export default function App() {
                     (gameData?.monthEcoXp ?? 0) <
                     (gameData?.levelThree?.targetEcoXp ?? 0)
                   }
-                  redeemed={false}
+                  redeemed={gameData?.levelThree?.redeemed ?? false}
+                  onClick={() => redeem(3)}
                 />
               </View>
             </View>
