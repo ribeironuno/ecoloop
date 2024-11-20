@@ -6,6 +6,7 @@ const RPM_APP_ENDPOINT = config.RPM_APP_ENDPOINT;
 
 const TEMPLATES_ENDPOINT = `${RPM_ENDPOINT}/v2/avatars/templates`;
 const CREATE_USER_ENDPOINT_RPM = `${RPM_APP_ENDPOINT}/api/users`;
+const SAVE_AVATAR_PERMANENTLY_ENDPOINT = `${RPM_ENDPOINT}/v2/avatars`;
 
 /**
  * Registers an anonymous user.
@@ -68,6 +69,26 @@ export async function assignAvatarTemplate(token: string, avatarId: string) {
     if (!response.ok) {
         const errorData = await response.json();
         throw new Error(errorData.message || 'Failed to assign avatar template.');
+    }
+
+    return response.json();
+}
+
+/**
+ * Saves draft Avatar permanently.
+ */
+export async function saveAvatarPermanently(token: string, avatarId: string) {
+    const response = await fetch(`${SAVE_AVATAR_PERMANENTLY_ENDPOINT}/${avatarId}`, {
+        method: 'PUT',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+        }
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to save avatar permanently.');
     }
 
     return response.json();

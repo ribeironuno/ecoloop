@@ -13,9 +13,9 @@ import {
     View,
 } from 'react-native';
 import BackgroundContainer from '../../common/BackgroundContainer';
-import { getTokenFromDatabase, getUserIdFromDatabase } from '../../database/database';
+import { getTokenFromDatabase, getUserIdFromDatabase, saveAvatarIdToDatabase } from '../../database/database';
 import { updateAvatarInfo } from '../../services/apiService';
-import { fetchAvatarTemplates, assignAvatarTemplate } from '../../services/rpmService';
+import {fetchAvatarTemplates, assignAvatarTemplate, saveAvatarPermanently} from '../../services/rpmService';
 
 if (Platform.OS === 'android') {
     UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -23,7 +23,7 @@ if (Platform.OS === 'android') {
 
 function AvatarSelectionScreen({ navigation }: NativeStackScreenProps<any>) {
     const [avatarTemplates, setAvatarTemplates] = useState([]);
-    const [selectedAvatarId, setSelectedAvatarId] = useState(null);
+    const [selectedTemplateId, setSelectedTemplateId] = useState(null);
     const [selectedGender, setSelectedGender] = useState('male');
     const [loading, setLoading] = useState(true);
     const [rpmToken, setRpmToken] = useState('');
@@ -34,13 +34,11 @@ function AvatarSelectionScreen({ navigation }: NativeStackScreenProps<any>) {
 
         const initializeData = async () => {
             try {
-                const [token, user] = await Promise.all([getTokenFromDatabase(), getUserIdFromDatabase()]);
+                const token = await getTokenFromDatabase();
+                const user = await getUserIdFromDatabase();
 
-                if (!token || !user) {
-                    console.warn('Token or User ID is missing');
-                    setLoading(false);
-                    return;
-                }
+                if (!token) console.warn('Token is null or empty');
+                if (!user) console.warn('User ID is null or empty');
 
                 setRpmToken(token);
                 setUserId(user);
@@ -60,8 +58,8 @@ function AvatarSelectionScreen({ navigation }: NativeStackScreenProps<any>) {
         initializeData();
     }, []);
 
-    const handleRegister = async () => {
-        if (!selectedAvatarId) {
+    const handleChoice = async () => {
+        if (!selectedTemplateId) {
             alert('Por favor, escolha um avatar!');
             return;
         }
@@ -70,10 +68,16 @@ function AvatarSelectionScreen({ navigation }: NativeStackScreenProps<any>) {
 
         try {
             // Assign avatar template
-            const rpmData = await assignAvatarTemplate(rpmToken, selectedAvatarId);
+            const rpmData = await assignAvatarTemplate(rpmToken, selectedTemplateId);
 
             // Update avatar info in the backend
             await updateAvatarInfo(userId, rpmToken, rpmData.data.id);
+
+            // Update avatar info rpm api
+            await saveAvatarPermanently(rpmToken, rpmData.data.id);
+
+            // Save avatar ID to local database
+            await saveAvatarIdToDatabase(rpmData.data.id);
 
             // Navigate to the next screen
             navigation.navigate('BottomTabNavigation');
@@ -85,7 +89,7 @@ function AvatarSelectionScreen({ navigation }: NativeStackScreenProps<any>) {
         }
     };
 
-    const handleSelectAvatar = (id) => setSelectedAvatarId(id);
+    const handleSelectAvatar = (id) => setSelectedTemplateId(id);
 
     const handleGenderSelect = (gender) => {
         LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -140,7 +144,7 @@ function AvatarSelectionScreen({ navigation }: NativeStackScreenProps<any>) {
                                         source={{ uri: item.imageUrl }}
                                         style={[
                                             styles.avatarImage,
-                                            selectedAvatarId === item.id && styles.selectedImage,
+                                            selectedTemplateId === item.id && styles.selectedImage,
                                         ]}
                                     />
                                 </TouchableOpacity>
@@ -148,7 +152,7 @@ function AvatarSelectionScreen({ navigation }: NativeStackScreenProps<any>) {
                             contentContainerStyle={styles.gridContainer}
                         />
 
-                        <Button onPress={handleRegister} style={styles.registerButton}>
+                        <Button onPress={handleChoice} style={styles.registerButton}>
                             Escolher!
                         </Button>
                     </>

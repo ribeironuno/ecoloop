@@ -2,7 +2,7 @@ import React, {useState} from 'react';
 import {Button, Input, Layout, Spinner, Text} from '@ui-kitten/components';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {Dimensions, Image, ImageBackground, Platform, StyleSheet, UIManager, View} from 'react-native';
-import {saveCredentialsToDatabase} from '../../database/database';
+import {saveTokenToDatabase, saveUserIdToDatabase} from '../../database/database';
 import {registerUserAPI} from '../../services/apiService';
 import {registerUserRPM} from '../../services/rpmService';
 
@@ -26,7 +26,11 @@ function RegisterScreen({navigation}: NativeStackScreenProps<any>) {
                 const registerData = await registerUserAPI(userName, email, password);
                 const rpmRegisterData = await registerUserRPM(registerData.token);
 
-                await saveCredentialsToDatabase(rpmRegisterData.data.token, registerData.id);
+                await saveTokenToDatabase(rpmRegisterData.data.token);
+                await saveUserIdToDatabase(registerData.id);
+
+                console.log('Saving token:', rpmRegisterData.data.token);
+                console.log('Saving user ID:', registerData.id);
 
                 // Reset state and navigate
                 setLoading(false);
