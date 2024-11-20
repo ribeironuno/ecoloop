@@ -7,6 +7,7 @@ import {faQrcode} from "@fortawesome/free-solid-svg-icons";
 import NetInfo from "@react-native-community/netinfo";
 import config from "../../../config";
 import BackgroundContainer from "../../common/BackgroundContainer";
+import CustomModal from "../../common/ModalError";
 
 const USER_ID = "6737a9caa26a6418b970f764";
 const API_ENDPOINT = config.API_ENDPOINT;
@@ -113,17 +114,13 @@ function RecyclingHomeScreen() {
           </>
         )}
 
-        <Modal
+        <CustomModal
           visible={errorVisible}
-          backdropStyle={styles.backdrop}
-          onBackdropPress={() => setErrorVisible(false)}
-        >
-          <Card disabled={true}>
-            <Text category="h6" style={{marginBottom: 10}}>Ocorreu algum erro</Text>
-            <Text>{errorMessage}</Text>
-            <Button style={{marginTop: 20}} onPress={() => setErrorVisible(false)}>OK</Button>
-          </Card>
-        </Modal>
+          onClose={() => setErrorVisible(false)}
+          isError={true}
+          errorMessage={errorMessage}
+        />
+
       </SafeAreaView>
     </BackgroundContainer>
   );

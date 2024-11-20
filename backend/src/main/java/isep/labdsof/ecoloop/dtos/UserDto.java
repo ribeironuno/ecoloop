@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.Date;
+import java.util.List;
 
 @Getter
 @Setter
@@ -30,6 +31,8 @@ public class UserDto {
         this.wonQuizzes = user.getWonQuizzes();
         this.ecoMonthProgressDto = new EcoMonthProgressDto(user.getMonthProgress());
         this.avatarInfoDto = new AvatarInfoDto(user.getAvatarInfo());
+        this.availableAssets = user.getAvailableAssets();
+        this.usingAssets = user.getUsingAssets();
     }
 
     // Personal information
@@ -53,5 +56,9 @@ public class UserDto {
     // Avatar part
 
     private AvatarInfoDto avatarInfoDto;
+
+    private List<String> availableAssets;
+
+    private List<String> usingAssets;
 
 }
