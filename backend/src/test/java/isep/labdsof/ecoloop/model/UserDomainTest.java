@@ -11,7 +11,6 @@ class UserDomainTest {
 
     @BeforeEach
     void setUp() {
-        // Initialize the userDomain object before each test
         userDomain = new UserDomain();
     }
 

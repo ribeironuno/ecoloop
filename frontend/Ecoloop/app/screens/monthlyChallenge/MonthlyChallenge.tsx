@@ -51,8 +51,9 @@ const LevelMarker = ({level, locked}) => {
       }}
     >
       <View style={{flexDirection: "row"}}>
-        {Array.from({length: level}).map(() => (
+        {Array.from({length: level}).map((_, index) => (
           <FontAwesomeIcon
+            key={index}
             icon={faRecycle}
             size={20}
             style={{marginHorizontal: 1, marginBottom: 3}}

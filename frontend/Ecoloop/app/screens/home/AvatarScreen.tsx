@@ -10,7 +10,6 @@ import CommonTitle from "../../common/CommonTitle";
 
 function AvatarScreen() {
   const navigation = useNavigation();
-  const [avatarId, setAvatarId] = useState(null);
   const [imageUrl, setImageUrl] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -26,7 +25,6 @@ function AvatarScreen() {
         setLoading(true)
         setImageLoaded(false)
         const fetchedAvatarId = await getAvatarIdFromDatabase();
-        setAvatarId(fetchedAvatarId);
 
         if (fetchedAvatarId) {
           const baseImageUrl = fetchAvatarFullBodyImage(fetchedAvatarId);
@@ -56,8 +54,8 @@ function AvatarScreen() {
 
     try {
       await Share.open({
-        title: "Share Avatar",
-        message: "Check out my avatar!",
+        title: "Partilhar Avatar",
+        message: "Olha o meu avatar!",
         url: imageUrl,
         type: "image/png",
       });
@@ -141,12 +139,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     width: 300,
-    height: 600,
+    height: 575,
     position: "relative",
   },
   avatarImage: {
     width: 300,
-    height: 600,
+    height: 575,
     marginBottom: 20,
   },
   loadingContainer: {

@@ -266,7 +266,7 @@ public class UserService {
         todayContributions.setCount(0);
         newUser.setTodayContributions(todayContributions);
 
-        // Bootstrap assets // TODO : remove later
+        // Bootstrap assets
         newUser.setAvailableAssets(List.of(
                 //headwear
                 "84235780", "84237444", // "41436038", "41887474", "42028947", "42029319",
@@ -275,7 +275,7 @@ public class UserService {
                 //glasses
                 "11800140", "10516872", "10565929",
                 //top
-                "145064511", "146089081", // "146120116", "146120326", "146120675",
+                "146089081", // "146120116", "146120326", "146120675",
                 //bottom
                 "146120748", "146130067", "146142477", // "148367876", "161312422", "bWkPZhOzQI-UVmKBhAUVQA",
                 //outfit

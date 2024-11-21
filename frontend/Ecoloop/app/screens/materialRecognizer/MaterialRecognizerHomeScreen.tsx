@@ -8,7 +8,7 @@ import {Button, Spinner, useTheme} from "@ui-kitten/components";
 import {useIsFocused, useNavigation} from "@react-navigation/native";
 import RNFS from 'react-native-fs';
 // @ts-ignore
-import {MR_API_KEY} from '@env';
+import {ROBOFLOW_API_KEY} from '@env';
 import BackgroundContainer from "../../common/BackgroundContainer";
 import {useAppState} from '@react-native-community/hooks'
 import CommonTitle from "../../common/CommonTitle";
@@ -79,7 +79,7 @@ function MaterialRecognizerHomeScreen() {
     try {
       const image = await RNFS.readFile(photoUri, 'base64');
 
-      const response = await fetch(`https://detect.roboflow.com/plastic-segregation-od/5?api_key=${MR_API_KEY}`, {
+      const response = await fetch(`https://detect.roboflow.com/plastic-segregation-od/5?api_key=${ROBOFLOW_API_KEY}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
@@ -94,6 +94,7 @@ function MaterialRecognizerHomeScreen() {
       navigation.navigate("MaterialRecognizerResultScreen", {material: material});
     } catch (error) {
       console.error("Error:", error.message);
+    } finally {
       setLoading(false);
     }
   };
