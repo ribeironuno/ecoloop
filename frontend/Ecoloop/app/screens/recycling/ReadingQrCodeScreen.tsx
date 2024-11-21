@@ -67,7 +67,6 @@ function RecyclingHomeScreen() {
       const response = await fetch(RECYCLE_API + token);
       if (response.status === 200) {
         const result = await response.json();
-        console.log(result, "resposta")
         navigation.navigate("SuccessQRScreen", {data: result});
       } else {
         setErrorMessage("Houve um pequeno erro, tente novamente.");
@@ -87,7 +86,6 @@ function RecyclingHomeScreen() {
       if (!scanning && codes.length > 0) {
         setScanning(true);
         const token = codes[0].value;
-        console.log(token)
         handleRecycleOperation(token);
       }
     }

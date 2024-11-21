@@ -10,7 +10,7 @@ const AuthStack = () => {
         <Stack.Navigator>
             <Stack.Screen
                 name="RegisterScreen"
-                component={BottomTabNavigation}
+                component={RegisterScreen}
                 options={{headerShown: false}}
             />
             <Stack.Screen

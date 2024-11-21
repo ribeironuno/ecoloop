@@ -20,7 +20,7 @@ public class AvatarController {
     }
 
     @PostMapping("/getByList")
-    public List<AssetItem> createUser(@RequestBody IdsRequest idList) {
+    public List<AssetItem> getByList(@RequestBody IdsRequest idList) {
         return avatarService.getAssetsList(idList.getIds());
     }
 

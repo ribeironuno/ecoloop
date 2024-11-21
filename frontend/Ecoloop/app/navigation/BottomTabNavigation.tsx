@@ -14,6 +14,7 @@ import AvatarScreen from "../screens/home/AvatarScreen";
 import SettingsScreen from "../screens/settings/SettingsScreen";
 import { RecyclingStack, MaterialRecognizerStack } from "./stacks";
 import { MonthlyChallenge } from "../screens/monthlyChallenge";
+import AvatarStack from "./stacks/AvatarStack";
 
 const BottomTabNavigation = () => {
   const Tab = createBottomTabNavigator();
@@ -52,8 +53,8 @@ const BottomTabNavigation = () => {
         }}
       >
         <Tab.Screen
-          name="AvatarScreen"
-          component={AvatarScreen}
+          name="AvatarStack"
+          component={AvatarStack}
           options={{
             tabBarShowLabel: false,
             tabBarIcon: ({ focused }) => (

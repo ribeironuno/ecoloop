@@ -1,6 +1,5 @@
 import SQLite from 'react-native-sqlite-storage';
 
-// Enable promise-based API
 SQLite.enablePromise(true);
 
 const database_name = "AppDatabase.db";
@@ -8,7 +7,7 @@ const database_version = "1.0";
 const database_displayname = "SQLite React Native Database";
 const database_size = 200000;
 
-// Open and setup database
+// Open and setup the database
 export const getDatabaseConnection = async () => {
     const db = await SQLite.openDatabase(
         database_name,
@@ -17,55 +16,74 @@ export const getDatabaseConnection = async () => {
         database_size
     );
 
-    // Ensure tables are created
     await db.executeSql(
         `CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            token TEXT,
-            user_id TEXT
-        );`
+                                              id INTEGER PRIMARY KEY,
+                                              token TEXT,
+                                              user_id TEXT,
+                                              avatar_id TEXT
+         );`
     );
 
     return db;
 };
 
-// Save token and user_id together
-export const saveCredentialsToDatabase = async (token, user_id) => {
+// Save user data
+export const saveUserDataToDatabase = async (token, user_id, avatar_id) => {
     try {
         const db = await getDatabaseConnection();
         await db.executeSql(
-            `REPLACE INTO users (id, token, user_id) VALUES (1, ?, ?);`,
-            [token, user_id]
+            `INSERT OR REPLACE INTO users (id, token, user_id, avatar_id) VALUES (1, ?, ?, ?);`,
+            [token, user_id, avatar_id]
         );
     } catch (error) {
-        console.error("Error saving credentials to database:", error);
+        console.error("Error saving user data to database:", error);
     }
 };
 
-// Retrieve token from database
+// Retrieve a specific field from user data
+export const getUserDataFromDatabase = async (field) => {
+    try {
+        const db = await getDatabaseConnection();
+        const result = await db.executeSql(`SELECT ${field} FROM users WHERE id = 1;`);
+        if (result[0]?.rows?.length > 0) {
+            const value = result[0].rows.item(0)[field];
+            return value;
+        } else {
+            console.warn(`${field} not found in the database.`);
+        }
+    } catch (error) {
+        console.error(`Error retrieving ${field} from database:`, error);
+    }
+    return null;
+};
+
+export const saveTokenToDatabase = async (token) => {
+    const user_id = await getUserDataFromDatabase("user_id");
+    const avatar_id = await getUserDataFromDatabase("avatar_id");
+    await saveUserDataToDatabase(token, user_id, avatar_id);
+};
+
+export const saveUserIdToDatabase = async (user_id) => {
+    const token = await getUserDataFromDatabase("token");
+    const avatar_id = await getUserDataFromDatabase("avatar_id");
+    await saveUserDataToDatabase(token, user_id, avatar_id);
+};
+
+export const saveAvatarIdToDatabase = async (avatar_id) => {
+    const token = await getUserDataFromDatabase("token");
+    const user_id = await getUserDataFromDatabase("user_id");
+    await saveUserDataToDatabase(token, user_id, avatar_id);
+};
+
 export const getTokenFromDatabase = async () => {
-    try {
-        const db = await getDatabaseConnection();
-        const result = await db.executeSql(`SELECT token FROM users LIMIT 1;`);
-        if (result[0]?.rows?.length > 0) {
-            return result[0].rows.item(0).token;
-        }
-    } catch (error) {
-        console.error("Error retrieving token from database:", error);
-    }
-    return null;
+    return await getUserDataFromDatabase("token");
 };
 
-// Retrieve user_id from database
 export const getUserIdFromDatabase = async () => {
-    try {
-        const db = await getDatabaseConnection();
-        const result = await db.executeSql(`SELECT user_id FROM users LIMIT 1;`);
-        if (result[0]?.rows?.length > 0) {
-            return result[0].rows.item(0).user_id;
-        }
-    } catch (error) {
-        console.error("Error retrieving user ID from database:", error);
-    }
-    return null;
+    return await getUserDataFromDatabase("user_id");
+};
+
+export const getAvatarIdFromDatabase = async () => {
+    return await getUserDataFromDatabase("avatar_id");
 };

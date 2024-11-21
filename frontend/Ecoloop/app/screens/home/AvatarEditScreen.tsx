@@ -7,8 +7,9 @@ import {fetchUserData} from "../../services/UserApi";
 import {useIsFocused, useNavigation} from "@react-navigation/native";
 import {FontAwesomeIcon} from "@fortawesome/react-native-fontawesome";
 import {faSave, faXmark} from "@fortawesome/free-solid-svg-icons";
-import {patchUserOutfit, saveAvatar} from "../../services/RPMApi";
-import {getTokenFromDatabase, getUserIdFromDatabase} from '../../database/database';
+import {getAvatarIdFromDatabase, getTokenFromDatabase, getUserIdFromDatabase} from '../../database/database';
+import {equipAsset} from "../../services/rpmService";
+import {updateUsingItems} from "../../services/apiService";
 
 const API_ENDPOINT = config.API_ENDPOINT;
 
@@ -19,9 +20,9 @@ function AvatarEditScreen() {
   const navigation = useNavigation();
   const [totalAssets, setTotalAssets] = useState([]);
   const [selectedAssets, setSelectedAssets] = useState({});
-  const [templateId, setTemplateId] = useState("673e32244d9ca38c32eb6a5b");
-  const [token, setToken] = useState("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc0Fub255bW91cyI6dHJ1ZSwidXNlcklkIjoiNjczZTMyMjBmMjQ1NTk0ZTRmZDNmZGViIiwicGFydG5lciI6ImVjb2xvb3AtMiIsImFiaWxpdHkiOltbIm1hbmFnZSIsIkF2YXRhciIseyJ1c2VySWQiOiI2NzNlMzIyMGYyNDU1OTRlNGZkM2ZkZWIifV0sWyJtYW5hZ2UiLCJVc2VyIix7Il9pZCI6IjY3M2UzMjIwZjI0NTU5NGU0ZmQzZmRlYiJ9XSxbIm1hbmFnZSIsIklkZW50aXR5Iix7InVzZXJJZCI6IjY3M2UzMjIwZjI0NTU5NGU0ZmQzZmRlYiJ9XSxbInJlYWQsZGVsZXRlIiwiV2FsbGV0Iix7InVzZXJJZCI6IjY3M2UzMjIwZjI0NTU5NGU0ZmQzZmRlYiJ9XSxbInJlYWQiLCJQYXJ0bmVyIl0sWyJjcmVhdGUiLCJPcmdhbml6YXRpb24iXSxbInVzZSIsIlRyYWNraW5nIix7Il9pZCI6eyIkaW4iOlsiNjczZDFiMDIzYzc2ZDYxNTNjMzQ2Y2MxIl19fV0sWyJyZWFkIiwiQXBwbGljYXRpb24iXSxbInJlYWQiLCJBc3NldCJdLFsidXNlIiwiQXNzZXQiLHsibG9ja2VkIjp7IiRuZSI6dHJ1ZX19XSxbInVzZSIsIkFzc2V0Iix7ImlkIjp7IiRpbiI6W119fV0sWyJ1c2UiLCJBc3NldExpc3RGaWx0ZXIiLHsicXVlcnkuZmlsdGVyVXNlcklkIjoiNjczZTMyMjBmMjQ1NTk0ZTRmZDNmZGViIn1dLFsidXNlIiwiQXNzZXQiLHsiZ3JvdXBzLmlkIjp7IiRpbiI6W119fV0sWyJwb3N0IiwiV2ViaG9va0V2ZW50Iix7InJvdXRpbmdLZXkiOiJzdHVkaW8tdWkudjEuZ2V0dGluZy1zdGFydGVkLmNvbXBsZXRlZCJ9XSxbInBvc3QiLCJXZWJob29rRXZlbnQiLHsicm91dGluZ0tleSI6InN0dWRpby11aS52MS5hZGQtYXBwbGljYXRpb24uY29tcGxldGVkIn1dLFsicmVhZCIsIkNhbXBhaWduIiwwLDAsImlkLG5hbWUsYmFkZ2VJY29uVXJsLGNyZWF0ZWRBdCx1cGRhdGVkQXQiXSxbInJlYWQiLCJBc3NldCIsMCwxLCJtb2RlbFVybCxuZnRJZCxtb2RlbFZlcnNpb25zIl0sWyJyZWFkIiwiQXBwbGljYXRpb24iLDAsMSwiYWJzeW50aEtleSJdXSwiaWF0IjoxNzMyMTI5MzEyfQ.36e40Z4Vh68K9D6RWWye7mWhbXDh8jGJPNeybKbZjT0");
-  const [userId, setUserId] = useState("6737a9caa26a6418b970f764");
+  const [avatarId, setAvatarId] = useState(null);
+  const [token, setToken] = useState(null);
+  const [userId, setUserId] = useState(null);
   const [loading, setLoading] = useState(true);
   const isFocused = useIsFocused();
 
@@ -29,8 +30,35 @@ function AvatarEditScreen() {
     const initializeData = async () => {
       setLoading(true);
       try {
-        const user = await fetchUserData('6737a9caa26a6418b970f764');
-        const allIds = [...user.availableAssets, ...user.usingAssets];
+        const [token, userId, avatarId] = await Promise.all([
+          getTokenFromDatabase(),
+          getUserIdFromDatabase(),
+          getAvatarIdFromDatabase()
+        ]);
+
+        if (token) {
+          console.log('Token found:', token);
+          setToken(token);
+        } else {
+          console.warn("No token found");
+        }
+
+        if (userId) {
+          console.log('User ID found:', userId);
+          setUserId(userId);
+        } else {
+          console.warn("No user found");
+        }
+
+        if (avatarId) {
+          console.log('Avatar ID found:', avatarId);
+          setAvatarId(avatarId);
+        } else {
+          console.warn("No avatarId found");
+        }
+
+        const user = await fetchUserData(userId);
+        const allIds = [...user.usingAssets, ...user.availableAssets];
         const body = JSON.stringify({ids: allIds});
 
         const response = await fetch(`${API_ENDPOINT}/avatar/getByList`, {
@@ -38,27 +66,6 @@ function AvatarEditScreen() {
           headers: {'Content-Type': 'application/json'},
           body,
         });
-
-        const [token, userId] = await Promise.all([
-          getTokenFromDatabase(),
-          getUserIdFromDatabase()
-        ]);
-
-        if (token) {
-          console.log('Token found:', token);
-          //setToken(token);
-        } else {
-          setLoading(false);
-          console.warn("No token found");
-        }
-
-        if (userId) {
-          console.log('User ID found:', userId);
-          // setUserId(userId);
-        } else {
-          setLoading(false);
-          console.warn("No user found");
-        }
 
         if (response.ok) {
           const assets = await response.json();
@@ -89,7 +96,7 @@ function AvatarEditScreen() {
   }, {});
 
   const allTypes = [
-    "hair", "headwear", "facemask", "glasses", "top", "bottom", "outfit", "footwear",
+    "headwear", "facemask", "glasses", "top", "bottom", "outfit", "footwear",
   ];
 
   allTypes.forEach((type) => {
@@ -105,11 +112,11 @@ function AvatarEditScreen() {
       console.log('Selected Assets:', selectedAssets);
       setLoading(true);
 
-      await patchUserOutfit(templateId, selectedAssets, token);
-      console.log("patched");
+      await equipAsset(avatarId, Object.values(selectedAssets), token);
+      console.log("Equipped")
 
-      await saveAvatar(templateId, token);
-      console.log("saved");
+      await updateUsingItems(userId, Object.values(selectedAssets));
+      console.log("Items updated backend")
 
       navigation.navigate("AvatarScreen");
     } catch (error) {
@@ -121,8 +128,7 @@ function AvatarEditScreen() {
   };
 
   const handleCancel = () => {
-    console.log('Selected Assets:', selectedAssets);
-    alert('Assets applied successfully!');
+    navigation.navigate("AvatarScreen");
   };
 
   const renderCarousel = (type, assets) => (

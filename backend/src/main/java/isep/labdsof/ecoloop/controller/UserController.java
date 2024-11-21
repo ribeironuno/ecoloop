@@ -1,6 +1,7 @@
 package isep.labdsof.ecoloop.controller;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
+import isep.labdsof.ecoloop.dtos.IdsRequest;
 import isep.labdsof.ecoloop.dtos.QuizResultResponse;
 import isep.labdsof.ecoloop.dtos.RecycleResponse;
 import isep.labdsof.ecoloop.dtos.UserDto;
@@ -67,9 +68,18 @@ public class UserController {
     }
 
     @GetMapping("/{id}/redeem")
-    public ResponseEntity<Void> redeem(@PathVariable String id, @RequestParam("level") int level)
-            throws NotFoundException {
+    public ResponseEntity<Void> redeem(
+            @PathVariable String id, @RequestParam("level") int level
+    ) throws NotFoundException {
         this.userService.redeem(id, level);
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
+
+    @PostMapping("/{id}/update-items")
+    public ResponseEntity<Void> redeem(
+            @PathVariable String id, @RequestBody IdsRequest ids
+    ) throws NotFoundException {
+        this.userService.updateUsingItems(id, ids.getIds());
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
