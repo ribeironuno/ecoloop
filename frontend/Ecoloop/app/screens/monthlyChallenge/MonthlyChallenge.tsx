@@ -85,36 +85,51 @@ export default function App() {
   const [progress, setProgress] = useState(0);
   const [xpNextLevel, setXpNextLevel] = useState(0);
   const isFocused = useIsFocused();
-  const [userId, setUserId] = useState();
+  const [userId, setUserId] = useState(null);
 
   useEffect(() => {
-    setLoading(true);
-    
-    if (!isFocused) {
-      return;
-    }
+    let isMounted = true;
 
-    getUserIdFromDatabase().then((id) => {
-      setUserId(id)
-      fetch(config.API_ENDPOINT + `/user/${userId}`, {
-        method: "get",
-      })
-        .then(async (response) => {
-          const result = await response.json();
-          loadData(result);
-          await new Promise((resolve) => setTimeout(resolve, 500));
-          setLoading(false);
-        })
-        .catch(() => {
-          setLoading(false);
-        });
-    });
+    const fetchData = async () => {
+      try {
+        setLoading(true);
 
+        if (!isFocused || !isMounted) {
+          return;
+        }
+
+        const id = await getUserIdFromDatabase();
+        if (!isMounted) return;
+
+        setUserId(id);
+        if (id) {
+          const response = await fetch(`${config.API_ENDPOINT}/user/${id}`, {
+            method: "GET",
+          });
+          if (!isMounted) return;
+
+          if (response.ok) {
+            const result = await response.json();
+            loadData(result);
+          } else {
+            console.error("Failed to fetch user data:", response.statusText);
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching user data:", error);
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+    fetchData();
+    return () => {
+      isMounted = false;
+    };
   }, [isFocused]);
 
   function redeem(level) {
     setLoading(true);
-    
+
     fetch(config.API_ENDPOINT + `/user/${userId}/redeem?level=${level}`, {
       method: "get",
     }).then(() => {

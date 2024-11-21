@@ -187,7 +187,6 @@ public class UserService {
             throw new GameException("Illegal redeem");
         }
 
-        userDomain.getUsingAssets().add(targetLevel.getRewardId());
         userDomain.getAvailableAssets().add(targetLevel.getRewardId());
         targetLevel.setRedeemed(true);
         this.userRepository.save(userDomain);
@@ -270,19 +269,19 @@ public class UserService {
         // Bootstrap assets // TODO : remove later
         newUser.setAvailableAssets(List.of(
                 //headwear
-                "84235780", "84237444", "41436038", "41887474", "42028947", "42029319",
+                "84235780", "84237444", // "41436038", "41887474", "42028947", "42029319",
                 //facemaks
                 //"45755149", , "45873087", "45873633",
                 //glasses
                 "11800140", "10516872", "10565929",
                 //top
-                "145857239", "145064511", "146089081", "146120116", "146120326", "146120675",
+                "145064511", "146089081", // "146120116", "146120326", "146120675",
                 //bottom
-                "146120748", "146130067", "146142477", "148367876", "161312422", "bWkPZhOzQI-UVmKBhAUVQA",
+                "146120748", "146130067", "146142477", // "148367876", "161312422", "bWkPZhOzQI-UVmKBhAUVQA",
                 //outfit
                 //"109376347", // "109373713", "80144217", "82948900", "83782515", "47431267", "26549796", "29273765",
                 //footwear
-                "tjm2Yq4RRhC9kNEHgmZvZQ", "146120867", "145859028", "146089198", "146120230", "146120526"
+                "tjm2Yq4RRhC9kNEHgmZvZQ", "146120867" //, "145859028", "146089198", "146120230", "146120526"
         ));
         newUser.setUsingAssets(List.of("tjm2Yq4RRhC9kNEHgmZvZQ", "109376347"));
 

@@ -102,6 +102,10 @@ export function fetchAvatarFullBodyImage(avatarId: string) {
   return `${RPM_MODELS_ENDPOINT}/${avatarId}.png?camera=fullbody&expression=happy&pose=thumbs-up`;
 }
 
+export function fetchAvatarHalfBodyImage(avatarId: string) {
+  return `${RPM_MODELS_ENDPOINT}/${avatarId}.png?camera=portrait&expression=lol&pose=thumbs-up`
+}
+
 export async function forceGetAvatarFullBodyImage(avatarId: string) {
   const response = await fetch(`${RPM_MODELS_ENDPOINT}/${avatarId}.png?camera=fullbody&expression=happy&pose=thumbs-up`, {
     method: 'GET',

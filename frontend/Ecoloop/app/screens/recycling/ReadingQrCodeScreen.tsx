@@ -11,9 +11,7 @@ import {Camera, useCameraDevice, useCameraPermission, useCodeScanner} from "reac
 import {Pressable} from "native-base";
 import {useAppState} from '@react-native-community/hooks'
 
-const USER_ID = "6737a9caa26a6418b970f764";
 const API_ENDPOINT = config.API_ENDPOINT;
-const RECYCLE_API = `${API_ENDPOINT}/user/${USER_ID}/recycle?qr=`;
 
 const CloseIcon = ({color}) => <FontAwesomeIcon icon={faXmark} size={32} color={color}/>;
 
@@ -22,6 +20,9 @@ function RecyclingHomeScreen() {
   const route = useRoute();
   const theme = useTheme();
   const cameraRef = useRef(null);
+
+  const [user, setUserData] = useState(route.params.userData);
+  const [rpmData, setRpmData] = useState(route.params.rpmData);
 
   const isFocused = useIsFocused();
   const appState = useAppState();
@@ -64,10 +65,10 @@ function RecyclingHomeScreen() {
         setErrorVisible(true);
         return;
       }
-      const response = await fetch(RECYCLE_API + token);
+      const response = await fetch(`${API_ENDPOINT}/user/${user.id}/recycle?qr=` + token);
       if (response.status === 200) {
         const result = await response.json();
-        navigation.navigate("SuccessQRScreen", {data: result});
+        navigation.navigate("SuccessQRScreen", {data: result, rpmData : rpmData});
       } else {
         setErrorMessage("Houve um pequeno erro, tente novamente.");
         setErrorVisible(true);

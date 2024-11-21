@@ -96,7 +96,7 @@ function AvatarEditScreen() {
   }, {});
 
   const allTypes = [
-    "headwear", "facemask", "glasses", "top", "bottom", "outfit", "footwear",
+    "headwear", "facemask", "glasses", "top", "bottom", "footwear",
   ];
 
   allTypes.forEach((type) => {
@@ -133,9 +133,9 @@ function AvatarEditScreen() {
 
   const renderCarousel = (type, assets) => (
     <View key={type} style={styles.carouselSection}>
-      <Text style={styles.carouselTitle}>{printType(type)}</Text>
+      <Text style={styles.carouselTitle}>{printType(type) + " (" + assets.length + ")"}</Text>
       {assets.length === 0 ? (
-        <Text style={styles.emptyMessage}>Sem artigos desbloquados ainda</Text>
+        <Text style={styles.emptyMessage}>Sem artigos desbloquados</Text>
       ) : (
         <FlatList
           data={assets}
