@@ -10,6 +10,7 @@ import BackgroundContainer from "../../common/BackgroundContainer";
 import CustomModal from "../../common/ModalError";
 import {getAvatarIdFromDatabase, getTokenFromDatabase, getUserIdFromDatabase} from '../../database/database';
 import {fetchUserData} from "../../services/UserApi";
+import CommonTitle from "../../common/CommonTitle";
 
 const USER_ID = "6737a9caa26a6418b970f764";
 const API_ENDPOINT = config.API_ENDPOINT;
@@ -90,39 +91,12 @@ function RecyclingHomeScreen() {
     if (isFocused) initializeData();
   }, [isFocused]);
 
-  // const fetchUserData = async () => {
-  //   try {
-  //     const isConnected = await NetInfo.fetch().then((state) => state.isConnected);
-  //     if (!isConnected) {
-  //       setErrorMessage("Sem internet! Verifique a sua conexão.");
-  //       setErrorVisible(true);
-  //       return;
-  //     }
-  //
-  //     const response = await fetch(USER_API);
-  //     if (response.status === 200) {
-  //       const data = await response.json();
-  //       setUserData(data);
-  //     } else {
-  //       setErrorMessage("Houve um pequeno erro, tente novamente.");
-  //       setErrorVisible(true);
-  //     }
-  //   } catch (error) {
-  //     console.error("Error fetching user data:", error);
-  //     setErrorMessage("Houve um pequeno erro, tente novamente.");
-  //     setErrorVisible(true);
-  //   }
-  // };
-  //
-  // useEffect(() => {
-  //   fetchUserData();
-  // }, []);
-
   return (
     <BackgroundContainer>
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.titleContainer}>
-          <Text status="primary" category="h1">Vamos reciclar?</Text>
+          <CommonTitle text="Vamos reciclar" />
+
         </View>
 
         <View style={styles.imgContainer}>
@@ -190,6 +164,13 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     paddingTop: 30,
+  },
+  header: {
+    fontSize: 24,
+    marginTop: 15,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    color: "#000000",
   },
   img: {
     width: 300,

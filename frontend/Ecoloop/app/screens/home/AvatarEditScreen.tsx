@@ -10,6 +10,7 @@ import {faSave, faXmark} from "@fortawesome/free-solid-svg-icons";
 import {getAvatarIdFromDatabase, getTokenFromDatabase, getUserIdFromDatabase} from '../../database/database';
 import {equipAsset} from "../../services/rpmService";
 import {updateUsingItems} from "../../services/apiService";
+import CommonTitle from "../../common/CommonTitle";
 
 const API_ENDPOINT = config.API_ENDPOINT;
 
@@ -161,7 +162,7 @@ function AvatarEditScreen() {
   return (
     <BackgroundContainer>
       <Layout style={{flex: 1, alignItems: 'center', backgroundColor: 'transparent', marginBottom: 30}}>
-        <Text style={styles.headerText}>Customiza o teu avatar</Text>
+        <CommonTitle text="Customiza o teu avatar!" />
         <View style={styles.buttonContainer}>
           <Button
             style={styles.rejectButton}
@@ -221,6 +222,7 @@ const styles = StyleSheet.create({
     marginTop: 15,
     fontWeight: 'bold',
     textAlign: 'center',
+    fontFamily: 'Radioz',
   },
   buttonContainer: {
     flexDirection: 'row',

@@ -8,6 +8,7 @@ import useControls from "r3f-native-orbitcontrols";
 import BackgroundContainer from "../../common/BackgroundContainer";
 import {Image, Spinner} from "native-base";
 import {fetchAvatarFullBodyImage, fetchAvatarHalfBodyImage} from "../../services/rpmService";
+import CommonTitle from "../../common/CommonTitle";
 
 const SuccessQRScreen = () => {
   const theme = useTheme();
@@ -59,9 +60,7 @@ const SuccessQRScreen = () => {
 // Header Component
 const Header = () => (
   <View style={styles.headerContainer}>
-    <Text status="primary" category="h1">
-      Muitos parabéns!
-    </Text>
+    <CommonTitle text="Muitos parabéns!" />
   </View>
 );
 

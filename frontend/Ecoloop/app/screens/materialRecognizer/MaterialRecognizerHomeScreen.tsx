@@ -11,6 +11,7 @@ import RNFS from 'react-native-fs';
 import {MR_API_KEY} from '@env';
 import BackgroundContainer from "../../common/BackgroundContainer";
 import {useAppState} from '@react-native-community/hooks'
+import CommonTitle from "../../common/CommonTitle";
 
 
 function MaterialRecognizerHomeScreen() {
@@ -118,14 +119,7 @@ function MaterialRecognizerHomeScreen() {
   if (hasPermission) {
     return (
       <BackgroundContainer>
-        <Text style={styles.instructionText1}>
-          Aponte a câmara {''}
-          <FontAwesomeIcon
-            icon={faCamera}
-            size={20}
-            color={"#000000"}
-          />
-        </Text>
+        <CommonTitle text="Aponte a câmara"/>
         <Text style={styles.instructionText2}>
           para o material que pretende reconhecer!
         </Text>
@@ -147,15 +141,17 @@ function MaterialRecognizerHomeScreen() {
           </View>
         </View>
 
-        {loading && (
-          <View style={styles.loadingContainer}>
-            <Spinner
-              size='large'
-              status='basic'
-              style={styles.greenSpinner}
-            />
-          </View>
-        )}
+        {
+          loading && (
+            <View style={styles.loadingContainer}>
+              <Spinner
+                size='large'
+                status='basic'
+                style={styles.greenSpinner}
+              />
+            </View>
+          )
+        }
 
         <View
           style={{flex: 0.8, justifyContent: "center", alignItems: "center"}}
@@ -188,7 +184,8 @@ function MaterialRecognizerHomeScreen() {
           )}
         </View>
       </BackgroundContainer>
-    );
+    )
+      ;
   }
 
   return (

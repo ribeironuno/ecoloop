@@ -7,6 +7,7 @@ import {FontAwesomeIcon} from "@fortawesome/react-native-fontawesome";
 import {faClose} from "@fortawesome/free-solid-svg-icons";
 import config from "../../../config";
 import BackgroundContainer from "../../common/BackgroundContainer";
+import CommonTitle from "../../common/CommonTitle";
 
 const useProgress = (start) => {
   const [progress, setProgress] = useState(0);
@@ -150,7 +151,7 @@ const QuizQuestionScreen = () => {
       <SafeAreaView style={[styles.container]}>
         {!feedbackSplash && (
           <View style={styles.headerContainer}>
-            <Text status="primary" category="h1">Quiz</Text>
+            <CommonTitle text="Quiz"/>
           </View>
         )}
         {!feedbackSplash && (

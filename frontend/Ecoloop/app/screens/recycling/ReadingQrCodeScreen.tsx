@@ -10,6 +10,7 @@ import BackgroundContainer from "../../common/BackgroundContainer";
 import {Camera, useCameraDevice, useCameraPermission, useCodeScanner} from "react-native-vision-camera";
 import {Pressable} from "native-base";
 import {useAppState} from '@react-native-community/hooks'
+import CommonTitle from "../../common/CommonTitle";
 
 const API_ENDPOINT = config.API_ENDPOINT;
 
@@ -115,10 +116,7 @@ function RecyclingHomeScreen() {
   return (
     <BackgroundContainer>
       <SafeAreaView style={styles.safeArea}>
-        <Text style={styles.instructionText1}>
-          Aponte a câmara {''}
-          <FontAwesomeIcon icon={faCamera} size={20} color={"#000000"}/>
-        </Text>
+        <CommonTitle text="Aponte a câmara"/>
         <Text style={styles.instructionText2}>para o QR code no contentor!</Text>
         <Text style={styles.tipText}>{tips[currentTipIndex]}</Text>
         <View style={styles.container}>

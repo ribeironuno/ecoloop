@@ -6,6 +6,7 @@ import {fetchAvatarFullBodyImage} from "../../services/rpmService";
 import {StyleSheet} from "react-native";
 import Share from "react-native-share";
 import {useIsFocused, useNavigation} from "@react-navigation/native";
+import CommonTitle from "../../common/CommonTitle";
 
 function AvatarScreen() {
   const navigation = useNavigation();
@@ -31,7 +32,7 @@ function AvatarScreen() {
           const baseImageUrl = fetchAvatarFullBodyImage(fetchedAvatarId);
           const updatedImageUrl = `${baseImageUrl}?t=${new Date().getTime()}`;
           setImageUrl(updatedImageUrl);
-          console.log("updated url", imageUrl);
+          console.log(updatedImageUrl)
         }
       } catch (err) {
         console.error("Error loading avatar:", err.message);
@@ -77,9 +78,7 @@ function AvatarScreen() {
         <Text>Error: {error}</Text>
       ) : (
         <>
-          <Text style={styles.headerText}>
-            O teu Avatar!
-          </Text>
+          <CommonTitle text="O teu avatar!" />
           {imageUrl && (
             <View style={styles.imageWrapper}>
               {!imageLoaded && (
@@ -124,10 +123,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   headerText: {
-    marginTop: 20,
-    fontFamily: "sans-serif",
-    fontSize: 22,
-    fontWeight: "bold",
+    fontSize: 24,
+    marginTop: 10,
+    fontWeight: 'bold',
+    textAlign: 'center',
   },
   buttonContainer: {
     width: "90%",
