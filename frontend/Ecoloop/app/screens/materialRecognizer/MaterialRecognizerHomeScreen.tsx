@@ -8,9 +8,10 @@ import {Button, Spinner, useTheme} from "@ui-kitten/components";
 import {useIsFocused, useNavigation} from "@react-navigation/native";
 import RNFS from 'react-native-fs';
 // @ts-ignore
-import {MR_API_KEY} from '@env';
+import {ROBOFLOW_API_KEY} from '@env';
 import BackgroundContainer from "../../common/BackgroundContainer";
 import {useAppState} from '@react-native-community/hooks'
+import CommonTitle from "../../common/CommonTitle";
 
 
 function MaterialRecognizerHomeScreen() {
@@ -78,7 +79,7 @@ function MaterialRecognizerHomeScreen() {
     try {
       const image = await RNFS.readFile(photoUri, 'base64');
 
-      const response = await fetch(`https://detect.roboflow.com/plastic-segregation-od/5?api_key=${MR_API_KEY}`, {
+      const response = await fetch(`https://detect.roboflow.com/plastic-segregation-od/5?api_key=${ROBOFLOW_API_KEY}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
@@ -93,6 +94,7 @@ function MaterialRecognizerHomeScreen() {
       navigation.navigate("MaterialRecognizerResultScreen", {material: material});
     } catch (error) {
       console.error("Error:", error.message);
+    } finally {
       setLoading(false);
     }
   };
@@ -118,14 +120,7 @@ function MaterialRecognizerHomeScreen() {
   if (hasPermission) {
     return (
       <BackgroundContainer>
-        <Text style={styles.instructionText1}>
-          Aponte a câmara {''}
-          <FontAwesomeIcon
-            icon={faCamera}
-            size={20}
-            color={"#000000"}
-          />
-        </Text>
+        <CommonTitle text="Aponte a câmara"/>
         <Text style={styles.instructionText2}>
           para o material que pretende reconhecer!
         </Text>
@@ -147,15 +142,17 @@ function MaterialRecognizerHomeScreen() {
           </View>
         </View>
 
-        {loading && (
-          <View style={styles.loadingContainer}>
-            <Spinner
-              size='large'
-              status='basic'
-              style={styles.greenSpinner}
-            />
-          </View>
-        )}
+        {
+          loading && (
+            <View style={styles.loadingContainer}>
+              <Spinner
+                size='large'
+                status='basic'
+                style={styles.greenSpinner}
+              />
+            </View>
+          )
+        }
 
         <View
           style={{flex: 0.8, justifyContent: "center", alignItems: "center"}}
@@ -188,7 +185,8 @@ function MaterialRecognizerHomeScreen() {
           )}
         </View>
       </BackgroundContainer>
-    );
+    )
+      ;
   }
 
   return (

@@ -7,6 +7,7 @@ import {FontAwesomeIcon} from "@fortawesome/react-native-fontawesome";
 import {faClose} from "@fortawesome/free-solid-svg-icons";
 import config from "../../../config";
 import BackgroundContainer from "../../common/BackgroundContainer";
+import CommonTitle from "../../common/CommonTitle";
 
 const useProgress = (start) => {
   const [progress, setProgress] = useState(0);
@@ -90,7 +91,7 @@ const QuizQuestionScreen = () => {
   const submitAnswer = async (index) => {
     try {
       const response = await fetch(
-        `${config.API_ENDPOINT}/user/6737a9caa26a6418b970f764/respond-quiz?token=${data.token}&question=${questionData.id}&answer=${index}`
+        `${config.API_ENDPOINT}/user/${data.updatedUser.id}/respond-quiz?token=${data.token}&question=${questionData.id}&answer=${index}`
       );
       return await response.json();
     } catch (error) {
@@ -114,11 +115,7 @@ const QuizQuestionScreen = () => {
     setHasNavigated(true);
 
     setTimeout(() => {
-      if (result && result.wasCorrect) {
-        navigation.navigate("SuccessQuizScreen", {result});
-      } else {
-        navigation.reset({index: 0, routes: [{name: "RecyclingHomeScreen"}]});
-      }
+      navigation.reset({index: 0, routes: [{name: "RecyclingHomeScreen"}]});
     }, 3000);
   };
 
@@ -154,7 +151,7 @@ const QuizQuestionScreen = () => {
       <SafeAreaView style={[styles.container]}>
         {!feedbackSplash && (
           <View style={styles.headerContainer}>
-            <Text status="primary" category="h1">Quiz</Text>
+            <CommonTitle text="Quiz"/>
           </View>
         )}
         {!feedbackSplash && (
@@ -181,9 +178,10 @@ const QuizQuestionScreen = () => {
           <View style={styles.feedbackSplash}>
             <Text category="h2" status="success">Parabéns!</Text>
             <Text category="h2">Resposta correta!</Text>
-            <View style={styles.imgContainer}>
+            <View>
               <Image style={styles.img} source={require("../../images/winner.png")}/>
             </View>
+            <Text style={styles.bonusPoints} category="h2">+2 Eco XP bónus!</Text>
           </View>
         )}
 
@@ -293,6 +291,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     padding: 20,
+  },
+  bonusPoints: {
+    marginTop: 30
   },
   feedbackSplashWrong: {
     flex: 1,

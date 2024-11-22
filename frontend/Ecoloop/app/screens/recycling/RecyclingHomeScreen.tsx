@@ -1,12 +1,16 @@
 import React, {useEffect, useState} from "react";
 import {Image, SafeAreaView, StyleSheet, View} from "react-native";
-import {Button, Card, Modal, Text, useTheme} from "@ui-kitten/components";
-import {useNavigation} from "@react-navigation/native";
+import {Button, Text, useTheme} from "@ui-kitten/components";
+import {useIsFocused, useNavigation} from "@react-navigation/native";
 import {FontAwesomeIcon} from "@fortawesome/react-native-fontawesome";
 import {faQrcode} from "@fortawesome/free-solid-svg-icons";
 import NetInfo from "@react-native-community/netinfo";
 import config from "../../../config";
 import BackgroundContainer from "../../common/BackgroundContainer";
+import CustomModal from "../../common/ModalError";
+import {getAvatarIdFromDatabase, getTokenFromDatabase, getUserIdFromDatabase} from '../../database/database';
+import {fetchUserData} from "../../services/UserApi";
+import CommonTitle from "../../common/CommonTitle";
 
 const USER_ID = "6737a9caa26a6418b970f764";
 const API_ENDPOINT = config.API_ENDPOINT;
@@ -17,6 +21,8 @@ const QRIcon = ({color = "#000"}) => (
 );
 
 function RecyclingHomeScreen() {
+  const isFocused = useIsFocused();
+
   const navigation = useNavigation();
   const theme = useTheme();
 
@@ -24,45 +30,73 @@ function RecyclingHomeScreen() {
   const [errorVisible, setErrorVisible] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
+  const [loading, setLoading] = useState(false);
+
+  const [avatarId, setAvatarId] = useState(null);
+  const [token, setToken] = useState(null);
+  const [userId, setUserId] = useState(null);
+
   const handleQrCodePress = () => {
     if (userData) {
-      navigation.navigate("ReadingQrCodeScreen", {userData});
-    }
-  };
-
-  const fetchUserData = async () => {
-    try {
-      const isConnected = await NetInfo.fetch().then((state) => state.isConnected);
-      if (!isConnected) {
-        setErrorMessage("Sem internet! Verifique a sua conexão.");
-        setErrorVisible(true);
-        return;
-      }
-
-      const response = await fetch(USER_API);
-      if (response.status === 200) {
-        const data = await response.json();
-        setUserData(data);
-      } else {
-        setErrorMessage("Houve um pequeno erro, tente novamente.");
-        setErrorVisible(true);
-      }
-    } catch (error) {
-      console.error("Error fetching user data:", error);
-      setErrorMessage("Houve um pequeno erro, tente novamente.");
-      setErrorVisible(true);
+      navigation.navigate("ReadingQrCodeScreen", {
+        userData: userData,
+        rpmData: {
+          avatarId: avatarId,
+          token: token
+        }
+      });
     }
   };
 
   useEffect(() => {
-    fetchUserData();
-  }, []);
+    const initializeData = async () => {
+      setLoading(true);
+      try {
+        const [token, userId, avatarId] = await Promise.all([
+          getTokenFromDatabase(),
+          getUserIdFromDatabase(),
+          getAvatarIdFromDatabase()
+        ]);
+
+        if (token) {
+          console.log('Token found:', token);
+          setToken(token);
+        } else {
+          console.warn("No token found");
+        }
+
+        if (userId) {
+          console.log('User ID found:', userId);
+          setUserId(userId);
+        } else {
+          console.warn("No user found");
+        }
+
+        if (avatarId) {
+          console.log('Avatar ID found:', avatarId);
+          setAvatarId(avatarId);
+        } else {
+          console.warn("No avatarId found");
+        }
+
+        const user = await fetchUserData(userId);
+        setUserData(user);
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (isFocused) initializeData();
+  }, [isFocused]);
 
   return (
     <BackgroundContainer>
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.titleContainer}>
-          <Text status="primary" category="h1">Vamos reciclar?</Text>
+          <CommonTitle text="Vamos reciclar" />
+
         </View>
 
         <View style={styles.imgContainer}>
@@ -113,17 +147,13 @@ function RecyclingHomeScreen() {
           </>
         )}
 
-        <Modal
+        <CustomModal
           visible={errorVisible}
-          backdropStyle={styles.backdrop}
-          onBackdropPress={() => setErrorVisible(false)}
-        >
-          <Card disabled={true}>
-            <Text category="h6" style={{marginBottom: 10}}>Ocorreu algum erro</Text>
-            <Text>{errorMessage}</Text>
-            <Button style={{marginTop: 20}} onPress={() => setErrorVisible(false)}>OK</Button>
-          </Card>
-        </Modal>
+          onClose={() => setErrorVisible(false)}
+          isError={true}
+          errorMessage={errorMessage}
+        />
+
       </SafeAreaView>
     </BackgroundContainer>
   );
@@ -134,6 +164,13 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     paddingTop: 30,
+  },
+  header: {
+    fontSize: 24,
+    marginTop: 15,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    color: "#000000",
   },
   img: {
     width: 300,

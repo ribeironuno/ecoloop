@@ -1,7 +1,5 @@
-// config.js
-
-const RPM_SUBDOMAIN = "ecoloop-new"
-const BACKEND_IP = "192.168.1.51"
+const RPM_SUBDOMAIN = "ecoloop-2"
+const BACKEND_IP = "10.0.2.2"
 
 const config = {
     development: {

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, {useEffect, useState} from "react";
 import {
   View,
   Text,
@@ -7,31 +7,31 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from "react-native";
-import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
-import { faLock, faRecycle, faUnlock } from "@fortawesome/free-solid-svg-icons";
+import {FontAwesomeIcon} from "@fortawesome/react-native-fontawesome";
+import {faLock, faRecycle, faUnlock} from "@fortawesome/free-solid-svg-icons";
 import BackgroundContainer from "../../common/BackgroundContainer";
 import config from "../../../config";
-import { useIsFocused } from "@react-navigation/native";
-import { getUserIdFromDatabase } from "../../database/database";
+import {useIsFocused} from "@react-navigation/native";
+import {getUserIdFromDatabase} from "../../database/database";
 
-const Item = ({ image, redeemed, locked, onClick }) => {
+const Item = ({image, redeemed, locked, onClick}) => {
   return (
     <View style={[styles.item]}>
       {locked && (
         <View style={styles.lockIcon}>
-          <FontAwesomeIcon icon={faLock} size={20} color="black" />
+          <FontAwesomeIcon icon={faLock} size={20} color="black"/>
         </View>
       )}
 
-      {locked && <View style={styles.itemLockedOverlay} />}
+      {locked && <View style={styles.itemLockedOverlay}/>}
 
       {!locked && (
         <View style={styles.lockIcon}>
-          <FontAwesomeIcon icon={faUnlock} size={20} color="black" />
+          <FontAwesomeIcon icon={faUnlock} size={20} color="black"/>
         </View>
       )}
 
-      <Image source={{ uri: image }} style={styles.itemImage} />
+      <Image source={{uri: image}} style={styles.itemImage}/>
       {!redeemed && !locked && (
         <TouchableOpacity onPress={onClick} style={styles.claimButton}>
           <Text style={styles.claimText}>Resgatar</Text>
@@ -41,7 +41,7 @@ const Item = ({ image, redeemed, locked, onClick }) => {
   );
 };
 
-const LevelMarker = ({ level, locked }) => {
+const LevelMarker = ({level, locked}) => {
   return (
     <View
       style={{
@@ -50,12 +50,13 @@ const LevelMarker = ({ level, locked }) => {
         alignItems: "center",
       }}
     >
-      <View style={{ flexDirection: "row" }}>
-        {Array.from({ length: level }).map(() => (
+      <View style={{flexDirection: "row"}}>
+        {Array.from({length: level}).map((_, index) => (
           <FontAwesomeIcon
+            key={index}
             icon={faRecycle}
             size={20}
-            style={{ marginHorizontal: 1, marginBottom: 3 }}
+            style={{marginHorizontal: 1, marginBottom: 3}}
             color="#315e21"
           />
         ))}
@@ -71,7 +72,7 @@ const LevelMarker = ({ level, locked }) => {
           elevation: 5,
         }}
       >
-        <Text style={{ fontSize: 20, fontWeight: "bold", color: "white" }}>
+        <Text style={{fontSize: 20, fontWeight: "bold", color: "white"}}>
           {level}
         </Text>
       </View>
@@ -85,36 +86,51 @@ export default function App() {
   const [progress, setProgress] = useState(0);
   const [xpNextLevel, setXpNextLevel] = useState(0);
   const isFocused = useIsFocused();
-  const [userId, setUserId] = useState();
+  const [userId, setUserId] = useState(null);
 
   useEffect(() => {
-    setLoading(true);
-    
-    if (!isFocused) {
-      return;
-    }
+    let isMounted = true;
 
-    getUserIdFromDatabase().then((id) => {
-      setUserId(id)
-      fetch(config.API_ENDPOINT + `/user/${userId}`, {
-        method: "get",
-      })
-        .then(async (response) => {
-          const result = await response.json();
-          loadData(result);
-          await new Promise((resolve) => setTimeout(resolve, 500));
-          setLoading(false);
-        })
-        .catch(() => {
-          setLoading(false);
-        });
-    });
+    const fetchData = async () => {
+      try {
+        setLoading(true);
 
+        if (!isFocused || !isMounted) {
+          return;
+        }
+
+        const id = await getUserIdFromDatabase();
+        if (!isMounted) return;
+
+        setUserId(id);
+        if (id) {
+          const response = await fetch(`${config.API_ENDPOINT}/user/${id}`, {
+            method: "GET",
+          });
+          if (!isMounted) return;
+
+          if (response.ok) {
+            const result = await response.json();
+            loadData(result);
+          } else {
+            console.error("Failed to fetch user data:", response.statusText);
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching user data:", error);
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+    fetchData();
+    return () => {
+      isMounted = false;
+    };
   }, [isFocused]);
 
   function redeem(level) {
     setLoading(true);
-    
+
     fetch(config.API_ENDPOINT + `/user/${userId}/redeem?level=${level}`, {
       method: "get",
     }).then(() => {
@@ -201,33 +217,33 @@ export default function App() {
 
         {loading ? (
           <View
-            style={{ width: "100%", height: "100%", justifyContent: "center" }}
+            style={{width: "100%", height: "100%", justifyContent: "center"}}
           >
-            <ActivityIndicator size="large" />
+            <ActivityIndicator size="large"/>
           </View>
         ) : (
           <>
             {progress < 1 ? (
-              <View style={{ justifyContent: "center", alignItems: "center" }}>
-                <Text style={styles.h2}>{xpNextLevel} EcoXP</Text>
+              <View style={{justifyContent: "center", alignItems: "center"}}>
+                <Text style={styles.h2}>Falta {xpNextLevel} EcoXP</Text>
                 <Text
-                  style={{ fontSize: 15, fontWeight: "bold", color: "black" }}
+                  style={{fontSize: 15, fontWeight: "bold", color: "black"}}
                 >
                   Para Atingir o Nível Seguinte
                 </Text>
               </View>
             ) : (
-              <View style={{ justifyContent: "center", alignItems: "center" }}>
+              <View style={{justifyContent: "center", alignItems: "center"}}>
                 <Text style={styles.h2}>Parabéns!</Text>
                 <Text
-                  style={{ fontSize: 15, fontWeight: "bold", color: "black" }}
+                  style={{fontSize: 15, fontWeight: "bold", color: "black"}}
                 >
                   Completou o Desafio
                 </Text>
               </View>
             )}
 
-            <View style={{ width: "100%", alignItems: "center" }}>
+            <View style={{width: "100%", alignItems: "center"}}>
               <View style={styles.progressBarContainer}>
                 <View style={styles.levelMarkersContainer}>
                   <LevelMarker
@@ -257,7 +273,7 @@ export default function App() {
                   <View
                     style={[
                       styles.progressBarFill,
-                      { width: `${progress * 100}%` },
+                      {width: `${progress * 100}%`},
                     ]}
                   />
                 </View>
@@ -294,7 +310,7 @@ export default function App() {
               </View>
             </View>
 
-            <Text style={{ fontWeight: "bold", color: "black", fontSize: 15 }}>
+            <Text style={{fontWeight: "bold", color: "black", fontSize: 15}}>
               {getMonthDaysLeft()} Dias Para o Desafio Terminar...
             </Text>
           </>
@@ -306,16 +322,18 @@ export default function App() {
 
 const styles = StyleSheet.create({
   h1: {
-    fontWeight: "bold",
-    fontSize: 50,
-    color: "#468730",
+    fontSize: 24,
+    marginTop: 15,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    color: "#000000",
   },
   h2: {
     fontSize: 40,
     fontWeight: "bold",
     color: "#468730",
     textShadowColor: "black",
-    textShadowOffset: { width: 2, height: 2 },
+    textShadowOffset: {width: 2, height: 2},
     textShadowRadius: 2,
     elevation: 10,
     textAlign: "center",
