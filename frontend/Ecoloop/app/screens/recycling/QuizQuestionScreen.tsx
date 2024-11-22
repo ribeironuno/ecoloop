@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from "react";
-import {Dimensions, SafeAreaView, StyleSheet, View} from "react-native";
+import {Dimensions, Image, SafeAreaView, StyleSheet, View} from "react-native";
 import {Button, Text, useTheme} from "@ui-kitten/components";
 import * as Progress from 'react-native-progress';
 import {useNavigation, useRoute} from "@react-navigation/native";
@@ -7,15 +7,15 @@ import {FontAwesomeIcon} from "@fortawesome/react-native-fontawesome";
 import {faClose} from "@fortawesome/free-solid-svg-icons";
 import config from "../../../config";
 import BackgroundContainer from "../../common/BackgroundContainer";
+import CommonTitle from "../../common/CommonTitle";
 
-// Custom hook for handling progress animation
 const useProgress = (start) => {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     if (!start) return;
 
-    const duration = 2500; // Animation duration
+    const duration = 2500;
     const intervalTime = 50;
     const increment = intervalTime / duration;
 
@@ -49,15 +49,15 @@ const QuizQuestionScreen = () => {
   // Calculate the initial seconds remaining
   const calculateInitialSeconds = () => {
     const now = Date.now();
-    const timeRemaining = Math.floor((expireAt - now) / 1000); // Convert milliseconds to seconds
-    return timeRemaining > 0 ? timeRemaining : 0; // If already expired, return 0
+    const timeRemaining = Math.floor((expireAt - now) / 1000);
+    return timeRemaining > 0 ? timeRemaining : 0;
   };
 
   // State variables
   const [questionData, setQuestionData] = useState(null);
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const [feedbackSplash, setFeedbackSplash] = useState(null);
-  const [timerExpired, setTimerExpired] = useState(calculateInitialSeconds() === 0); // Set initially based on expireAt
+  const [timerExpired, setTimerExpired] = useState(calculateInitialSeconds() === 0);
   const [hasNavigated, setHasNavigated] = useState(false);
   const [seconds, setSeconds] = useState(calculateInitialSeconds());
 
@@ -77,9 +77,11 @@ const QuizQuestionScreen = () => {
   // Fetch question data from API
   const fetchQuestion = async () => {
     try {
-      const response = await fetch(config.API_ENDPOINT + "/quiz/random");
-      const data = await response.json();
-      setQuestionData(data);
+      if (!questionData) {
+        const response = await fetch(config.API_ENDPOINT + "/quiz/random");
+        const data = await response.json();
+        setQuestionData(data);
+      }
     } catch (error) {
       console.error("Error fetching question data:", error);
     }
@@ -89,7 +91,7 @@ const QuizQuestionScreen = () => {
   const submitAnswer = async (index) => {
     try {
       const response = await fetch(
-        `${config.API_ENDPOINT}/user/67250887c2e60728c955dbcb/respond-quiz?token=${data.token}&question=${questionData.id}&answer=${index}`
+        `${config.API_ENDPOINT}/user/${data.updatedUser.id}/respond-quiz?token=${data.token}&question=${questionData.id}&answer=${index}`
       );
       return await response.json();
     } catch (error) {
@@ -100,7 +102,7 @@ const QuizQuestionScreen = () => {
 
   // Handle answer selection
   const handleAnswerSelection = async (index) => {
-    if (hasNavigated) return; // Prevent multiple navigations
+    if (hasNavigated) return;
 
     setSelectedAnswer(index);
     const result = await submitAnswer(index);
@@ -113,11 +115,7 @@ const QuizQuestionScreen = () => {
     setHasNavigated(true);
 
     setTimeout(() => {
-      if (result && result.wasCorrect) {
-        navigation.navigate("SuccessQuizScreen", {result});
-      } else {
-        navigation.reset({index: 0, routes: [{name: "RecyclingHomeScreen"}]});
-      }
+      navigation.reset({index: 0, routes: [{name: "RecyclingHomeScreen"}]});
     }, 3000);
   };
 
@@ -151,10 +149,11 @@ const QuizQuestionScreen = () => {
   return (
     <BackgroundContainer>
       <SafeAreaView style={[styles.container]}>
-        <View style={styles.headerContainer}>
-          <Text status="primary" category="h1">Quiz</Text>
-        </View>
-
+        {!feedbackSplash && (
+          <View style={styles.headerContainer}>
+            <CommonTitle text="Quiz"/>
+          </View>
+        )}
         {!feedbackSplash && (
           <View style={styles.timerContainer}>
             <Text style={styles.timerText}>Tempo restante: {formatTime(seconds)}</Text>
@@ -164,7 +163,7 @@ const QuizQuestionScreen = () => {
         {(feedbackSplash || timerExpired) &&
             <Progress.Bar
                 color={"#0a7731"}
-                width={Dimensions.get('window').width - 5}
+                width={Dimensions.get('window').width + 15}
                 progress={progress}
             />
         }
@@ -177,17 +176,23 @@ const QuizQuestionScreen = () => {
 
         {feedbackSplash === "correct" && (
           <View style={styles.feedbackSplash}>
-            <Text category="h4" status="success">Parabéns! Resposta correta!</Text>
+            <Text category="h2" status="success">Parabéns!</Text>
+            <Text category="h2">Resposta correta!</Text>
+            <View>
+              <Image style={styles.img} source={require("../../images/winner.png")}/>
+            </View>
+            <Text style={styles.bonusPoints} category="h2">+2 Eco XP bónus!</Text>
           </View>
         )}
 
-        {feedbackSplash === "incorrect" && questionData && !timerExpired && (
-          <View style={styles.feedbackSplash}>
-            <Text category="h4" status="danger">Resposta incorreta</Text>
+        {feedbackSplash === "incorrect" && (
+          <View style={styles.feedbackSplashWrong}>
+            <Text category="h2" status="danger">Quase lá!</Text>
             <Text category="h6" style={styles.correctAnswerText}>
               A resposta correta é:{"\n"}
               {questionData.answerOptions[questionData.correctAnswer].answerStr}
             </Text>
+            <Image style={styles.imgWrong} source={require("../../images/wrong_quiz.png")}/>
           </View>
         )}
 
@@ -241,6 +246,19 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 10,
   },
+  img: {
+    marginTop: 120,
+    width: 400,
+    height: 200,
+  },
+  imgWrong: {
+    width: '90%',
+    height: undefined,
+    aspectRatio: 1,
+    resizeMode: 'contain',
+    marginVertical: 40,
+    marginBottom: 70
+  },
   timerContainer: {
     alignItems: "center",
     marginVertical: 10,
@@ -264,14 +282,28 @@ const styles = StyleSheet.create({
     fontSize: 20,
     width: "90%",
   },
+  answerButtonText: {
+    fontSize: 310,
+    color: "#773b0a",
+  },
   feedbackSplash: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
     padding: 20,
   },
+  bonusPoints: {
+    marginTop: 30
+  },
+  feedbackSplashWrong: {
+    flex: 1,
+    marginTop: 70,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 20,
+  },
   correctAnswerText: {
-    marginTop: 10,
+    marginTop: 0,
     width: "100%",
     textAlign: "center",
   },

@@ -1,14 +1,20 @@
-// config.js
+const RPM_SUBDOMAIN = "ecoloop-2"
+const BACKEND_IP = "10.0.2.2"
+
 const config = {
     development: {
-        API_ENDPOINT: "http://192.168.1.51:9000",
-        RPM_APP_ENDPOINT: "https://ecoloop-w8czp9.readyplayer.me",
-        RPM_ENDPOINT: "https://api.readyplayer.me"
+        RPM_SUBDOMAIN: `${RPM_SUBDOMAIN}`,
+        API_ENDPOINT: `http://${BACKEND_IP}:9000`,
+        RPM_APP_ENDPOINT: `https://${RPM_SUBDOMAIN}.readyplayer.me`,
+        RPM_ENDPOINT: "https://api.readyplayer.me",
+        RPM_MODELS_ENDPOINT: "https://models.readyplayer.me"
     },
     production: {
-        API_ENDPOINT: "http://192.168.1.51:9000",
-        RPM_APP_ENDPOINT: "https://ecoloop-w8czp9.readyplayer.me",
-        RPM_ENDPOINT: "https://api.readyplayer.me"
+        RPM_SUBDOMAIN: `${RPM_SUBDOMAIN}`,
+        API_ENDPOINT: `http://${BACKEND_IP}:9000`,
+        RPM_APP_ENDPOINT: `https://${RPM_SUBDOMAIN}.readyplayer.me`,
+        RPM_ENDPOINT: "https://api.readyplayer.me",
+        RPM_MODELS_ENDPOINT: "https://models.readyplayer.me"
     }
 };
 

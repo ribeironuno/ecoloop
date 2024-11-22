@@ -15,7 +15,7 @@ type GLTFResult = GLTF & {
   };
 };
 
-export default function Character(props: JSX.IntrinsicElements["group"]) {
+export default function DefaultCharacter(props: JSX.IntrinsicElements["group"]) {
   const ActionName = "Armature|mixamo.com|Layer0";
   const group = useRef<THREE.Group>(null);
   const {nodes, materials, animations} = useGLTF(

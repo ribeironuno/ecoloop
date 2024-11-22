@@ -1,26 +1,28 @@
 import React, {useEffect, useState} from "react";
-import {SafeAreaView, StyleSheet, View} from "react-native";
-import {Button, Card, Modal, Text, useTheme} from "@ui-kitten/components";
-import {useNavigation} from "@react-navigation/native";
+import {Image, SafeAreaView, StyleSheet, View} from "react-native";
+import {Button, Text, useTheme} from "@ui-kitten/components";
+import {useIsFocused, useNavigation} from "@react-navigation/native";
 import {FontAwesomeIcon} from "@fortawesome/react-native-fontawesome";
 import {faQrcode} from "@fortawesome/free-solid-svg-icons";
-import NetInfo from "@react-native-community/netinfo"; // Import NetInfo for internet connectivity check
+import NetInfo from "@react-native-community/netinfo";
 import config from "../../../config";
 import BackgroundContainer from "../../common/BackgroundContainer";
+import CustomModal from "../../common/ModalError";
+import {getAvatarIdFromDatabase, getTokenFromDatabase, getUserIdFromDatabase} from '../../database/database';
+import {fetchUserData} from "../../services/UserApi";
+import CommonTitle from "../../common/CommonTitle";
 
-// Constants for API Endpoints
-const USER_ID = "67250887c2e60728c955dbcb"; // TODO: Replace with actual user ID
+const USER_ID = "6737a9caa26a6418b970f764";
 const API_ENDPOINT = config.API_ENDPOINT;
 const USER_API = `${API_ENDPOINT}/user/${USER_ID}`;
-const QR_TOKEN = "hash=123;expiresAt=1919797793000;token=ABFZ123"; // TODO: Replace with actual QR code token
-const RECYCLE_API = `${API_ENDPOINT}/user/${USER_ID}/recycle?qr=${QR_TOKEN}`;
 
-// Custom Icon Component
-const QRIcon = ({color}) => (
+const QRIcon = ({color = "#000"}) => (
   <FontAwesomeIcon icon={faQrcode} size={32} color={color}/>
 );
 
 function RecyclingHomeScreen() {
+  const isFocused = useIsFocused();
+
   const navigation = useNavigation();
   const theme = useTheme();
 
@@ -28,141 +30,186 @@ function RecyclingHomeScreen() {
   const [errorVisible, setErrorVisible] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  // Fetch User Data with status check
-  const fetchUserData = async () => {
-    try {
-      const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-      if (!isConnected) {
-        setErrorMessage("Sem internet! Verifique a sua conexão.");
-        setErrorVisible(true);
-        return;
-      }
+  const [loading, setLoading] = useState(false);
 
-      const response = await fetch(USER_API);
-      if (response.status === 200) {
-        const data = await response.json();
-        setUserData(data);
-      } else {
-        setErrorMessage("Houve um pequeno erro, tente novamente.");
-        setErrorVisible(true);
-      }
-    } catch (error) {
-      console.error("Error fetching user data:", error);
-      setErrorMessage("Houve um pequeno erro, tente novamente.");
-      setErrorVisible(true);
-    }
-  };
+  const [avatarId, setAvatarId] = useState(null);
+  const [token, setToken] = useState(null);
+  const [userId, setUserId] = useState(null);
 
-  // Call Recycle Operation with status check
-  const callRecycleOperation = async () => {
-    try {
-      const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-      if (!isConnected) {
-        setErrorMessage("Sem internet! Verifique a sua conexão.");
-        setErrorVisible(true);
-        return null;
-      }
-
-      const response = await fetch(RECYCLE_API);
-      if (response.status === 200) {
-        return await response.json();
-      } else {
-        setErrorMessage("Houve um pequeno erro, tente novamente.");
-        setErrorVisible(true);
-        return null;
-      }
-    } catch (error) {
-      console.error("Error in recycle operation:", error);
-      setErrorMessage("Houve um pequeno erro, tente novamente.");
-      setErrorVisible(true);
-      return null;
-    }
-  };
-
-  // Handle Recycle Button Press
-  const handleRecyclePress = async () => {
-    const data = await callRecycleOperation();
-    if (data) {
-      navigation.navigate("SuccessQRScreen", {data});
+  const handleQrCodePress = () => {
+    if (userData) {
+      navigation.navigate("ReadingQrCodeScreen", {
+        userData: userData,
+        rpmData: {
+          avatarId: avatarId,
+          token: token
+        }
+      });
     }
   };
 
   useEffect(() => {
-    fetchUserData();
-  }, []);
+    const initializeData = async () => {
+      setLoading(true);
+      try {
+        const [token, userId, avatarId] = await Promise.all([
+          getTokenFromDatabase(),
+          getUserIdFromDatabase(),
+          getAvatarIdFromDatabase()
+        ]);
+
+        if (token) {
+          console.log('Token found:', token);
+          setToken(token);
+        } else {
+          console.warn("No token found");
+        }
+
+        if (userId) {
+          console.log('User ID found:', userId);
+          setUserId(userId);
+        } else {
+          console.warn("No user found");
+        }
+
+        if (avatarId) {
+          console.log('Avatar ID found:', avatarId);
+          setAvatarId(avatarId);
+        } else {
+          console.warn("No avatarId found");
+        }
+
+        const user = await fetchUserData(userId);
+        setUserData(user);
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (isFocused) initializeData();
+  }, [isFocused]);
 
   return (
     <BackgroundContainer>
       <SafeAreaView style={styles.safeArea}>
-        {/* Title Section */}
         <View style={styles.titleContainer}>
-          <Text status="primary" category="h1">
-            Vamos reciclar?
-          </Text>
+          <CommonTitle text="Vamos reciclar" />
+
         </View>
 
-        {/* User Data Section */}
+        <View style={styles.imgContainer}>
+          <Image style={styles.img} source={require("../../images/lets_recycle.png")}/>
+        </View>
+
         {userData && (
-          <View style={styles.userDataContainer}>
-            <Text category="h5" style={{marginBottom: 20}}>
-              Informação temporária do utilizador
-            </Text>
-            <Text category="h6">User: {userData.username}</Text>
-            <Text category="h6">Total Eco XP: {userData.totalEcoXp}</Text>
-            <Text category="h6">Monthly Eco XP: {userData.ecoMonthProgressDto.monthEcoXp}</Text>
-          </View>
+          <>
+            <View style={styles.userDataContainer}>
+              <Text category="h6" style={{marginBottom: 0, textAlign: 'center'}}>
+                {userData.ecoMonthProgressDto.monthEcoXp > 0
+                  ? `Parabéns, ${userData.username}!`
+                  : `Vamos começar, ${userData.username}?`
+                }
+              </Text>
+              <Text category="h6" style={{marginTop: 10, textAlign: 'center'}}>
+                {userData.ecoMonthProgressDto.monthEcoXp > 0
+                  ? `Ganhou ${userData.ecoMonthProgressDto.monthEcoXp} Eco XP este mês!`
+                  : `Comece a acumular Eco XP e ajude o meio ambiente!`
+                }
+              </Text>
+            </View>
+
+            {userData.todayContributions < 2 &&
+                <View style={styles.buttonContainer}>
+                    <Button
+                        onPress={handleQrCodePress}
+                        accessoryLeft={() => <QRIcon color={theme["background-basic-color-1"]}/>}
+                    >
+                        Ler o QR code
+                    </Button>
+                </View>
+            }
+
+            {/*Reached the limit*/}
+            {userData.todayContributions >= 2 &&
+                <View style={styles.blockedSection}>
+                    <Image style={styles.imgWarning} source={require("../../images/confetti.png")}/>
+                    <Text category="h6" style={{marginTop: 10, textAlign: 'center'}}>
+                        Atingiu o seu limite diário
+                    </Text>
+                    <Text category="h6" style={{marginTop: 2, textAlign: 'center'}}>
+                        de 2 reciclagens!
+                    </Text>
+                </View>
+            }
+
+          </>
         )}
 
-        {/* Button Section */}
-        <View style={styles.buttonContainer}>
-          <Button
-            onPress={handleRecyclePress}
-            accessoryLeft={() => <QRIcon color={theme["background-basic-color-1"]}/>}
-          >
-            Ler o QR code
-          </Button>
-        </View>
-
-        {/* Error Modal */}
-        <Modal
+        <CustomModal
           visible={errorVisible}
-          backdropStyle={styles.backdrop}
-          onBackdropPress={() => setErrorVisible(false)}
-        >
-          <Card disabled={true}>
-            <Text category="h6" style={{marginBottom: 10}}>Ocorreu algum erro</Text>
-            <Text>{errorMessage}</Text>
-            <Button style={{marginTop: 20}} onPress={() => setErrorVisible(false)}>
-              OK
-            </Button>
-          </Card>
-        </Modal>
+          onClose={() => setErrorVisible(false)}
+          isError={true}
+          errorMessage={errorMessage}
+        />
+
       </SafeAreaView>
     </BackgroundContainer>
   );
 }
 
-// Styles
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: "center",
     paddingTop: 30,
   },
+  header: {
+    fontSize: 24,
+    marginTop: 15,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    color: "#000000",
+  },
+  img: {
+    width: 300,
+    height: 300,
+  },
+  imgWarning: {
+    width: 60,
+    height: 60,
+  },
   safeArea: {
     flex: 1,
     justifyContent: "space-between",
     marginBottom: 60,
   },
+  cameraWrapper: {
+    width: 400,
+    height: 550,
+    borderRadius: 20,
+    marginBottom: 20,
+    overflow: 'hidden',
+  },
   titleContainer: {
     alignItems: "center",
-    paddingVertical: 40,
+    paddingVertical: 35,
+  },
+  imgContainer: {
+    alignItems: "center",
+    paddingVertical: 25,
   },
   userDataContainer: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 20,
+  },
+  blockedSection: {
+    alignItems: "center",
+    marginTop: 40,
+    paddingBottom: 70,
   },
   buttonContainer: {
     alignItems: "center",

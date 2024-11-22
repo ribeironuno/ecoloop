@@ -1,26 +1,57 @@
 import React, {useEffect, useState} from "react";
 import {ActivityIndicator, SafeAreaView, StyleSheet, View} from "react-native";
 import {Button, Text, useTheme} from "@ui-kitten/components";
-import {useNavigation, useRoute} from "@react-navigation/native";
+import {useIsFocused, useNavigation, useRoute} from "@react-navigation/native";
 import {FontAwesomeIcon} from "@fortawesome/react-native-fontawesome";
 import {faThumbsDown, faThumbsUp} from "@fortawesome/free-solid-svg-icons";
-import {Canvas} from "@react-three/fiber/native";
 import useControls from "r3f-native-orbitcontrols";
-import Model from "../../components/Model";
 import BackgroundContainer from "../../common/BackgroundContainer";
+import {Image, Spinner} from "native-base";
+import {fetchAvatarFullBodyImage, fetchAvatarHalfBodyImage} from "../../services/rpmService";
+import CommonTitle from "../../common/CommonTitle";
 
 const SuccessQRScreen = () => {
   const theme = useTheme();
   const navigation = useNavigation();
   const route = useRoute();
-  const {data} = route.params || {};
+  const isFocused = useIsFocused();
+
+  const [loading, setLoading] = useState(true);
+  const [imageLoaded, setImageLoaded] = useState(false);
+  const [imageUrl, setImageUrl] = useState(null);
+
+  const rpmData = route.params?.rpmData || {};
+
+  useEffect(() => {
+    if (!isFocused) return;
+
+    const loadAvatar = async () => {
+      try {
+        setLoading(true);
+        setImageLoaded(false);
+
+        if (rpmData.avatarId) {
+          const baseImageUrl = fetchAvatarHalfBodyImage(rpmData.avatarId);
+          const updatedImageUrl = `${baseImageUrl}?t=${new Date().getTime()}`;
+          setImageUrl(updatedImageUrl);
+          console.log("Updated image URL:", updatedImageUrl);
+        }
+      } catch (err) {
+        console.error("Error loading avatar:", err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadAvatar();
+  }, [isFocused, rpmData.avatarId]);
 
   return (
     <BackgroundContainer>
       <SafeAreaView style={styles.safeArea}>
         <Header/>
-        <CanvasLoader/>
-        <PrizeSection data={data} navigation={navigation} theme={theme}/>
+        <CanvasLoader imageUrl={imageUrl} imageLoaded={imageLoaded} setImageLoaded={setImageLoaded}/>
+        <PrizeSection data={route.params?.data || {}} navigation={navigation} theme={theme}/>
       </SafeAreaView>
     </BackgroundContainer>
   );
@@ -29,42 +60,37 @@ const SuccessQRScreen = () => {
 // Header Component
 const Header = () => (
   <View style={styles.headerContainer}>
-    <Text status="primary" category="h1">
-      Muitos parabéns!
-    </Text>
+    <CommonTitle text="Muitos parabéns!" />
   </View>
 );
 
-// 3D Canvas Loader with Spinner
-const CanvasLoader = () => {
+// Canvas Loader with Spinner
+const CanvasLoader = ({imageUrl, imageLoaded, setImageLoaded}) => {
   const [isCanvasReady, setIsCanvasReady] = useState(false);
-  const [OrbitControls] = useControls();
 
-  // Simulate loading
   useEffect(() => {
-    const timer = setTimeout(() => setIsCanvasReady(true), 2000); // Delay for loading
+    const timer = setTimeout(() => setIsCanvasReady(true), 2000);
     return () => clearTimeout(timer);
   }, []);
 
   return (
     <View style={styles.canvasContainer}>
       {isCanvasReady ? (
-        <Canvas
-          style={{width: "100%", height: "100%"}}
-          onCreated={(state) => {
-            state.camera.position.set(0, 1.5, 3);
-            state.camera.lookAt(0, 1, 0);
-          }}
-        >
-          <OrbitControls
-            enablePan={true}
-            enableZoom={true}
-            enableRotate={true}
-            rotateSpeed={1.5}
-          />
-          <ambientLight intensity={1.5}/>
-          <Model scale={[1, 1, 1]}/>
-        </Canvas>
+        <View style={styles.imageWrapper}>
+          {!imageLoaded && (
+            <View style={styles.loadingContainer}>
+              <Spinner size="large" status="basic" style={styles.greenSpinner}/>
+            </View>
+          )}
+          {imageUrl && (
+            <Image
+              src={imageUrl}
+              alt="Avatar"
+              style={styles.avatarImage}
+              onLoad={() => setImageLoaded(true)}
+            />
+          )}
+        </View>
       ) : (
         <ActivityIndicator size="large" color={"#bab86c"}/>
       )}
@@ -76,7 +102,7 @@ const CanvasLoader = () => {
 const PrizeSection = ({data, navigation, theme}) => (
   <View style={styles.prizeContainer}>
     <Text category="h3">
-      Ganhou {data.xpEarned} ecoXP!
+      Ganhou {data.xpEarned || 0} ecoXP!
     </Text>
     <Text category="h6" style={styles.description}>
       Quer aumentar o seu prémio ao mesmo tempo que melhora o seu conhecimento?
@@ -122,9 +148,32 @@ const styles = StyleSheet.create({
   },
   canvasContainer: {
     flex: 1,
-    marginTop: 50,
+    marginTop: 40,
     justifyContent: "center",
     alignItems: "center",
+  },
+  imageWrapper: {
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 30,
+    width: 400,
+    height: 800,
+    position: "relative",
+  },
+  avatarImage: {
+    width: "100%",
+    height: "100%",
+    resizeMode: "contain",
+  },
+  loadingContainer: {
+    position: "absolute",
+    justifyContent: "center",
+    alignItems: "center",
+    width: "100%",
+    height: "100%",
+  },
+  greenSpinner: {
+    position: "absolute",
   },
   prizeContainer: {
     alignItems: "center",

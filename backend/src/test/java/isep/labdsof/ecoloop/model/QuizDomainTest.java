@@ -15,7 +15,6 @@ class QuizDomainTest {
 
     @BeforeEach
     void setUp() {
-        // Initialize the quizDomain object before each test
         quizDomain = new QuizDomain();
     }
 

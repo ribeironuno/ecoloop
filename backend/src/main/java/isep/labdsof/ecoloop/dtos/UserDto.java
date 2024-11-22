@@ -1,10 +1,13 @@
 package isep.labdsof.ecoloop.dtos;
 
 import isep.labdsof.ecoloop.model.UserDomain;
-import isep.labdsof.ecoloop.model.avatar.AvatarInfoDomain;
+import isep.labdsof.ecoloop.utils.DateAndTimeUtils;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.Date;
+import java.util.List;
 
 @Getter
 @Setter
@@ -16,10 +19,20 @@ public class UserDto {
         this.username = user.getUsername();
         this.email = user.getEmail();
 
+        // If the last contribution is not from today puts 0
+        if (user.getTodayContributions() != null &&
+            DateAndTimeUtils.isSameDay(new Date(), user.getTodayContributions().getLastContribution())) {
+            this.todayContributions = user.getTodayContributions().getCount();
+        } else {
+            this.todayContributions = 0;
+        }
+
         this.totalEcoXp = user.getTotalEcoXp();
         this.wonQuizzes = user.getWonQuizzes();
         this.ecoMonthProgressDto = new EcoMonthProgressDto(user.getMonthProgress());
         this.avatarInfoDto = new AvatarInfoDto(user.getAvatarInfo());
+        this.availableAssets = user.getAvailableAssets();
+        this.usingAssets = user.getUsingAssets();
     }
 
     // Personal information
@@ -36,10 +49,16 @@ public class UserDto {
 
     private int wonQuizzes;
 
+    private int todayContributions;
+
     private EcoMonthProgressDto ecoMonthProgressDto;
 
     // Avatar part
 
     private AvatarInfoDto avatarInfoDto;
+
+    private List<String> availableAssets;
+
+    private List<String> usingAssets;
 
 }

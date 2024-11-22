@@ -11,11 +11,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class RecycleAndQuizCodeUtilsTest {
 
-    @BeforeEach
-    void setUp() {
-        // Setup before each test if needed (currently no setup required)
-    }
-
     @Test
     void testGenerateRecyclingToken() {
         String userId = "user123";
