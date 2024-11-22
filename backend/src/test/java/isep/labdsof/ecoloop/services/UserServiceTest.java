@@ -1,15 +1,18 @@
-package isep.labdsof.ecoloop.service;
+package isep.labdsof.ecoloop.services;
 
+import isep.labdsof.ecoloop.exceptions.GameException;
 import isep.labdsof.ecoloop.exceptions.NotFoundException;
+import isep.labdsof.ecoloop.model.EcoMonthProgressDomain;
+import isep.labdsof.ecoloop.model.Level;
 import isep.labdsof.ecoloop.model.UserDomain;
 import isep.labdsof.ecoloop.repositories.UserRepository;
-import isep.labdsof.ecoloop.services.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -104,6 +107,68 @@ class UserServiceTest {
         assertEquals(newUsingAssets, user.getUsingAssets());
         assertEquals(3, user.getUsingAssets().size(), "Using assets should allow duplicates");
         verify(userRepository, times(1)).save(user);
+    }
+
+    @Test
+    void redeem_ShouldRedeem() throws NotFoundException {
+        String userId = "testUserId";
+        UserDomain user = new UserDomain();
+        EcoMonthProgressDomain ecoMonthProgress = new EcoMonthProgressDomain();
+        ecoMonthProgress.setLevels(getLevels());
+        ecoMonthProgress.setMonthEcoXp(150);
+        user.setMonthProgress(ecoMonthProgress);
+        user.setId(userId);
+        user.getMonthProgress().getLevels().get(0).setAchieved(true);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        userService.redeem(userId, 1);
+
+        assertEquals(user.getMonthProgress().getLevels().get(0).getRedeemed(), true);
+        verify(userRepository, times(1)).save(user);
+    }
+
+    @Test
+    void redeem_ShouldResultInErrorForNotYetAchievedLevel() throws NotFoundException {
+        String userId = "testUserId";
+        UserDomain user = new UserDomain();
+        EcoMonthProgressDomain ecoMonthProgress = new EcoMonthProgressDomain();
+        ecoMonthProgress.setLevels(getLevels());
+        ecoMonthProgress.setMonthEcoXp(140);
+        user.setMonthProgress(ecoMonthProgress);
+        user.setId(userId);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        assertThrows(GameException.class, () -> userService.redeem(userId, 1));
+    }
+
+    private List<Level> getLevels() {
+        Level levelOne = new Level();
+        levelOne.setAchieved(false);
+        levelOne.setLevelNo(1);
+        levelOne.setTargetEcoXp(150);
+        levelOne.setRewardId("1");
+        levelOne.setRedeemed(false);
+
+        Level leveTwo = new Level();
+        leveTwo.setAchieved(false);
+        leveTwo.setLevelNo(2);
+        leveTwo.setTargetEcoXp(300);
+        leveTwo.setRewardId("2");
+        leveTwo.setRedeemed(false);
+
+        Level levelThree = new Level();
+        levelThree.setAchieved(false);
+        levelThree.setLevelNo(3);
+        levelThree.setTargetEcoXp(600);
+        levelThree.setRewardId("3");
+        levelThree.setRedeemed(false);
+
+        List<Level> levels = new ArrayList<>();
+        levels.add(levelOne);
+        levels.add(leveTwo);
+        levels.add(levelThree);
+        return levels;
     }
 
 }
