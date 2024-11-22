@@ -65,7 +65,7 @@ jobs:
     needs: [testing]
     steps:
       - working-directory: backend
-        run: dependency-check --out . --scan . --nvdApiKey ${{ secrets.NVD_API_KEY }}
+        run: dependency-check --out . --scan . --nvdApiKey ${{ secrets.NVD_API_KEY }} --noupdate
       - uses: actions/upload-artifact@v4
         with:
           name: owasp-dependency-checker-results-be
