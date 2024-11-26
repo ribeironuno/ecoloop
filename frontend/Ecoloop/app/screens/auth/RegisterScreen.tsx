@@ -3,7 +3,7 @@ import {Button, Input, Layout, Spinner, Text} from '@ui-kitten/components';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {Dimensions, Image, ImageBackground, Platform, StyleSheet, UIManager, View} from 'react-native';
 import {setFieldToLocalDatabase} from '../../database/database';
-import {registerUserAPI} from '../../services/apiService';
+import {getImageUrlAndBase64, registerUserAPI} from '../../services/apiService';
 import {registerUserRPM} from '../../services/rpmService';
 
 if (Platform.OS === 'android') {
@@ -34,6 +34,7 @@ function RegisterScreen({navigation}: NativeStackScreenProps<any>) {
         setUsername('');
         setEmail('');
         setPassword('');
+
         navigation.navigate('AvatarSelectionScreen');
       } catch (error) {
         alert(`Erro: ${error.message}`);

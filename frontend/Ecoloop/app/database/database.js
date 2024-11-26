@@ -23,13 +23,17 @@ export const getDatabaseConnection = async () => {
             token TEXT,
             user_id TEXT,
             avatar_id TEXT,
+            avatar_base_64_full TEXT,
+            avatar_base_64_half TEXT,
             api_token TEXT
         );`
     );
 
     // Ensure the single row exists
     await db.executeSql(
-        `INSERT OR IGNORE INTO users (id, token, user_id, avatar_id, api_token) VALUES (1, NULL, NULL, NULL, NULL);`
+        `INSERT OR IGNORE INTO users (id, token, user_id, avatar_id, avatar_base_64_full, avatar_base_64_half,
+                                      api_token)
+         VALUES (1, NULL, NULL, NULL, NULL, NULL, NULL);`
     );
 
     return db;
@@ -57,6 +61,16 @@ export const getFieldFromLocalDatabase = async (field) => {
     return null;
 };
 
+export const removeFieldFromLocalDatabase = async (field) => {
+    try {
+        const db = await getDatabaseConnection();
+        await db.executeSql(`UPDATE users SET ${field} = NULL WHERE id = 1;`);
+        return true;
+    } catch (error) {
+        console.error(`Error removing ${field} from database:`, error);
+        return false;
+    }
+};
 export const getAllFieldsFromLocalDatabase = async () => {
     try {
         const db = await getDatabaseConnection();
