@@ -1,8 +1,7 @@
 import React, {useEffect, useState} from "react";
 import {Button, Image, Spinner, Text, View} from "native-base";
 import BackgroundContainer from "../../common/BackgroundContainer";
-import {getAvatarIdFromDatabase} from "../../database/database";
-import {fetchAvatarFullBodyImage} from "../../services/rpmService";
+import {getImageUrlAndBase64} from "../../services/apiService";
 import {StyleSheet} from "react-native";
 import Share from "react-native-share";
 import {useIsFocused, useNavigation} from "@react-navigation/native";
@@ -11,27 +10,21 @@ import CommonTitle from "../../common/CommonTitle";
 function AvatarScreen() {
   const navigation = useNavigation();
   const [imageUrl, setImageUrl] = useState(null);
+  const [imageBase64, setImageBase64] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [imageLoaded, setImageLoaded] = useState(false);
   const isFocused = useIsFocused();
 
   useEffect(() => {
-    if (!isFocused) {
-      return;
-    }
+    if (!isFocused) return;
+
     const loadAvatar = async () => {
       try {
-        setLoading(true)
-        setImageLoaded(false)
-        const fetchedAvatarId = await getAvatarIdFromDatabase();
+        setLoading(true);
 
-        if (fetchedAvatarId) {
-          const baseImageUrl = fetchAvatarFullBodyImage(fetchedAvatarId);
-          const updatedImageUrl = `${baseImageUrl}?t=${new Date().getTime()}`;
-          setImageUrl(updatedImageUrl);
-          console.log(updatedImageUrl)
-        }
+        const {url, base64} = await getImageUrlAndBase64();
+        setImageUrl(url);
+        setImageBase64(base64);
       } catch (err) {
         console.error("Error loading avatar:", err.message);
         setError(err.message);
@@ -39,6 +32,7 @@ function AvatarScreen() {
         setLoading(false);
       }
     };
+
     loadAvatar();
   }, [isFocused]);
 
@@ -47,7 +41,7 @@ function AvatarScreen() {
   };
 
   const handleShareWithFriends = async () => {
-    if (!imageUrl) {
+    if (!imageBase64) {
       console.error("No image to share!");
       return;
     }
@@ -56,11 +50,11 @@ function AvatarScreen() {
       await Share.open({
         title: "Partilhar Avatar",
         message: "Olha o meu avatar!",
-        url: imageUrl,
+        url: `data:image/png;base64,${imageBase64}`,
         type: "image/png",
       });
     } catch (error) {
-      if (error.message !== 'User did not share') {
+      if (error.message !== "User did not share") {
         console.error("Error sharing image:", error.message);
       }
     }
@@ -70,25 +64,19 @@ function AvatarScreen() {
     <BackgroundContainer>
       {loading ? (
         <View style={styles.loadingContainer}>
-          <Spinner size="large" status="basic" style={styles.greenSpinner}/>
+          <Spinner size="large" status="basic" style={styles.greenSpinner} />
         </View>
       ) : error ? (
         <Text>Error: {error}</Text>
       ) : (
         <>
           <CommonTitle text="O teu avatar!" />
-          {imageUrl && (
+          {imageBase64 && (
             <View style={styles.imageWrapper}>
-              {!imageLoaded && (
-                <View style={styles.loadingContainer}>
-                  <Spinner size="large" status="basic" style={styles.greenSpinner}/>
-                </View>
-              )}
               <Image
-                src={imageUrl}
+                source={{uri: `data:image/png;base64,${imageBase64}`}}
                 alt="Avatar"
                 style={styles.avatarImage}
-                onLoad={() => setImageLoaded(true)}
               />
             </View>
           )}
@@ -123,8 +111,8 @@ const styles = StyleSheet.create({
   headerText: {
     fontSize: 24,
     marginTop: 10,
-    fontWeight: 'bold',
-    textAlign: 'center',
+    fontWeight: "bold",
+    textAlign: "center",
   },
   buttonContainer: {
     width: "90%",
@@ -159,7 +147,7 @@ const styles = StyleSheet.create({
     backgroundColor: "transparent",
   },
   greenSpinner: {
-    borderColor: 'green',
+    borderColor: "green",
   },
 });
 

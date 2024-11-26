@@ -17,11 +17,12 @@ export const getDatabaseConnection = async () => {
     );
 
     await db.executeSql(
-        `CREATE TABLE IF NOT EXISTS users (
-                                              id INTEGER PRIMARY KEY,
-                                              token TEXT,
-                                              user_id TEXT,
-                                              avatar_id TEXT
+        `CREATE TABLE IF NOT EXISTS users
+         (
+             id        INTEGER PRIMARY KEY,
+             token     TEXT,
+             user_id   TEXT,
+             avatar_id TEXT
          );`
     );
 
@@ -29,12 +30,15 @@ export const getDatabaseConnection = async () => {
 };
 
 // Save user data
-export const saveUserDataToDatabase = async (token, user_id, avatar_id) => {
+export const saveUserDataToDatabase = async (token, user_id, avatar_id, avatar_64) => {
     try {
         const db = await getDatabaseConnection();
         await db.executeSql(
-            `INSERT OR REPLACE INTO users (id, token, user_id, avatar_id) VALUES (1, ?, ?, ?);`,
-            [token, user_id, avatar_id]
+            `INSERT OR
+             REPLACE
+             INTO users (id, token, user_id, avatar_id, avatar_64)
+             VALUES (1, ?, ?, ?, ?);`,
+            [token, user_id, avatar_id, avatar_64]
         );
     } catch (error) {
         console.error("Error saving user data to database:", error);
@@ -45,7 +49,9 @@ export const saveUserDataToDatabase = async (token, user_id, avatar_id) => {
 export const getUserDataFromDatabase = async (field) => {
     try {
         const db = await getDatabaseConnection();
-        const result = await db.executeSql(`SELECT ${field} FROM users WHERE id = 1;`);
+        const result = await db.executeSql(`SELECT ${field}
+                                            FROM users
+                                            WHERE id = 1;`);
         if (result[0]?.rows?.length > 0) {
             const value = result[0].rows.item(0)[field];
             return value;
@@ -61,19 +67,29 @@ export const getUserDataFromDatabase = async (field) => {
 export const saveTokenToDatabase = async (token) => {
     const user_id = await getUserDataFromDatabase("user_id");
     const avatar_id = await getUserDataFromDatabase("avatar_id");
-    await saveUserDataToDatabase(token, user_id, avatar_id);
+    const avatar_64 = await getUserDataFromDatabase("avatar_64");
+    await saveUserDataToDatabase(token, user_id, avatar_id, avatar_64);
 };
 
 export const saveUserIdToDatabase = async (user_id) => {
     const token = await getUserDataFromDatabase("token");
     const avatar_id = await getUserDataFromDatabase("avatar_id");
-    await saveUserDataToDatabase(token, user_id, avatar_id);
+    const avatar_64 = await getUserDataFromDatabase("avatar_64");
+    await saveUserDataToDatabase(token, user_id, avatar_id, avatar_64);
 };
 
 export const saveAvatarIdToDatabase = async (avatar_id) => {
     const token = await getUserDataFromDatabase("token");
     const user_id = await getUserDataFromDatabase("user_id");
-    await saveUserDataToDatabase(token, user_id, avatar_id);
+    const avatar_64 = await getUserDataFromDatabase("avatar_64");
+    await saveUserDataToDatabase(token, user_id, avatar_id, avatar_64);
+};
+
+export const saveAvatarBase64 = async (avatar_64) => {
+    const token = await getUserDataFromDatabase("token");
+    const user_id = await getUserDataFromDatabase("user_id");
+    const avatar_id = await getUserDataFromDatabase("avatar_id");
+    await saveUserDataToDatabase(token, user_id, avatar_id, avatar_64);
 };
 
 export const getTokenFromDatabase = async () => {
@@ -86,4 +102,8 @@ export const getUserIdFromDatabase = async () => {
 
 export const getAvatarIdFromDatabase = async () => {
     return await getUserDataFromDatabase("avatar_id");
+};
+
+export const getAvatar64FromDatabase = async () => {
+    return await getUserDataFromDatabase("avatar_64");
 };
