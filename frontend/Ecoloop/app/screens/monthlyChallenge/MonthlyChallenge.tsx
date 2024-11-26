@@ -12,7 +12,7 @@ import {faLock, faRecycle, faUnlock} from "@fortawesome/free-solid-svg-icons";
 import BackgroundContainer from "../../common/BackgroundContainer";
 import config from "../../../config";
 import {useIsFocused} from "@react-navigation/native";
-import {getUserIdFromDatabase} from "../../database/database";
+import {getFieldFromLocalDatabase} from "../../database/database";
 
 const Item = ({image, redeemed, locked, onClick}) => {
   return (
@@ -99,7 +99,7 @@ export default function App() {
           return;
         }
 
-        const id = await getUserIdFromDatabase();
+        const id = await getFieldFromLocalDatabase("user_id");
         if (!isMounted) return;
 
         setUserId(id);
