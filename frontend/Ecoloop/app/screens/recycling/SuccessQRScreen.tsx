@@ -1,14 +1,13 @@
-import React, {useEffect, useState} from "react";
-import {ActivityIndicator, SafeAreaView, StyleSheet, View} from "react-native";
-import {Button, Text, useTheme} from "@ui-kitten/components";
-import {useIsFocused, useNavigation, useRoute} from "@react-navigation/native";
-import {FontAwesomeIcon} from "@fortawesome/react-native-fontawesome";
-import {faThumbsDown, faThumbsUp} from "@fortawesome/free-solid-svg-icons";
-import useControls from "r3f-native-orbitcontrols";
+import React, { useEffect, useState } from "react";
+import { SafeAreaView, StyleSheet, View } from "react-native";
+import { Button, Text, useTheme, Spinner } from "@ui-kitten/components";
+import { useIsFocused, useNavigation, useRoute } from "@react-navigation/native";
+import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
+import { faThumbsDown, faThumbsUp } from "@fortawesome/free-solid-svg-icons";
 import BackgroundContainer from "../../common/BackgroundContainer";
-import {Image, Spinner} from "native-base";
-import {fetchAvatarFullBodyImage, fetchAvatarHalfBodyImage} from "../../services/rpmService";
+import { Image } from "native-base";
 import CommonTitle from "../../common/CommonTitle";
+import { getImageUrlAndBase64 } from "../../services/apiService";
 
 const SuccessQRScreen = () => {
   const theme = useTheme();
@@ -17,8 +16,8 @@ const SuccessQRScreen = () => {
   const isFocused = useIsFocused();
 
   const [loading, setLoading] = useState(true);
-  const [imageLoaded, setImageLoaded] = useState(false);
-  const [imageUrl, setImageUrl] = useState(null);
+  const [imageBase64, setImageBase64] = useState(null);
+  const [error, setError] = useState(null);
 
   const rpmData = route.params?.rpmData || {};
 
@@ -27,31 +26,31 @@ const SuccessQRScreen = () => {
 
     const loadAvatar = async () => {
       try {
-        setLoading(true);
-        setImageLoaded(false);
-
-        if (rpmData.avatarId) {
-          const baseImageUrl = fetchAvatarHalfBodyImage(rpmData.avatarId);
-          const updatedImageUrl = `${baseImageUrl}?t=${new Date().getTime()}`;
-          setImageUrl(updatedImageUrl);
-          console.log("Updated image URL:", updatedImageUrl);
-        }
+        setError(null); // Reset error state before loading
+        const { base64 } = await getImageUrlAndBase64("half_body");
+        setImageBase64(base64);
       } catch (err) {
         console.error("Error loading avatar:", err.message);
+        setError("Erro ao carregar o avatar. Tente novamente.");
       } finally {
         setLoading(false);
       }
     };
 
     loadAvatar();
-  }, [isFocused, rpmData.avatarId]);
+  }, [isFocused, rpmData]);
 
   return (
     <BackgroundContainer>
       <SafeAreaView style={styles.safeArea}>
-        <Header/>
-        <CanvasLoader imageUrl={imageUrl} imageLoaded={imageLoaded} setImageLoaded={setImageLoaded}/>
-        <PrizeSection data={route.params?.data || {}} navigation={navigation} theme={theme}/>
+        <Header />
+        <CanvasLoader
+          imageBase64={imageBase64}
+          loading={loading}
+          error={error}
+          onRetry={() => setLoading(true)}
+        />
+        <PrizeSection data={route.params?.data || {}} navigation={navigation} theme={theme} />
       </SafeAreaView>
     </BackgroundContainer>
   );
@@ -64,60 +63,53 @@ const Header = () => (
   </View>
 );
 
-// Canvas Loader with Spinner
-const CanvasLoader = ({imageUrl, imageLoaded, setImageLoaded}) => {
-  const [isCanvasReady, setIsCanvasReady] = useState(false);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setIsCanvasReady(true), 2000);
-    return () => clearTimeout(timer);
-  }, []);
-
-  return (
-    <View style={styles.canvasContainer}>
-      {isCanvasReady ? (
-        <View style={styles.imageWrapper}>
-          {!imageLoaded && (
-            <View style={styles.loadingContainer}>
-              <Spinner size="large" status="basic" style={styles.greenSpinner}/>
-            </View>
-          )}
-          {imageUrl && (
-            <Image
-              src={imageUrl}
-              alt="Avatar"
-              style={styles.avatarImage}
-              onLoad={() => setImageLoaded(true)}
-            />
-          )}
-        </View>
-      ) : (
-        <ActivityIndicator size="large" color={"#bab86c"}/>
-      )}
-    </View>
-  );
-};
+// Canvas Loader with Spinner, Error Handling, and Retry
+const CanvasLoader = ({ imageBase64, loading, error, onRetry }) => (
+  <View style={styles.canvasContainer}>
+    {loading ? (
+      <View style={styles.loadingContainer}>
+        <Spinner size="large" status="info" />
+        <Text style={styles.loadingText}>Carregando avatar...</Text>
+      </View>
+    ) : error ? (
+      <View style={styles.errorContainer}>
+        <Text style={styles.errorText}>{error}</Text>
+        <Button onPress={onRetry} status="danger" size="small">
+          Tentar novamente
+        </Button>
+      </View>
+    ) : (
+      <View style={styles.imageWrapper}>
+        {imageBase64 && (
+          <Image
+            source={{ uri: `data:image/png;base64,${imageBase64}` }}
+            alt="Avatar"
+            style={styles.avatarImage}
+          />
+        )}
+      </View>
+    )}
+  </View>
+);
 
 // Prize Section with Buttons
-const PrizeSection = ({data, navigation, theme}) => (
+const PrizeSection = ({ data, navigation, theme }) => (
   <View style={styles.prizeContainer}>
-    <Text category="h3">
-      Ganhou {data.xpEarned || 0} ecoXP!
-    </Text>
+    <Text category="h3">Ganhou {data.xpEarned || 0} ecoXP!</Text>
     <Text category="h6" style={styles.description}>
       Quer aumentar o seu prémio ao mesmo tempo que melhora o seu conhecimento?
     </Text>
 
     <View style={styles.buttonContainer}>
       <Button
-        onPress={() => navigation.navigate("QuizQuestionsScreen", {data})}
-        accessoryLeft={() => <ThumbsUpIcon theme={theme}/>}
+        onPress={() => navigation.navigate("QuizQuestionsScreen", { data })}
+        accessoryLeft={() => <ThumbsUpIcon theme={theme} />}
       >
         Sim quero!
       </Button>
       <Button
         onPress={() => navigation.navigate("RecyclingHomeScreen")}
-        accessoryLeft={() => <ThumbsDownIcon theme={theme}/>}
+        accessoryLeft={() => <ThumbsDownIcon theme={theme} />}
         status="danger"
       >
         Não quero!
@@ -127,12 +119,12 @@ const PrizeSection = ({data, navigation, theme}) => (
 );
 
 // Custom Icons
-const ThumbsUpIcon = ({theme}) => (
-  <FontAwesomeIcon icon={faThumbsUp} size={32} color={theme["background-basic-color-1"]}/>
+const ThumbsUpIcon = ({ theme }) => (
+  <FontAwesomeIcon icon={faThumbsUp} size={32} color={theme["background-basic-color-1"]} />
 );
 
-const ThumbsDownIcon = ({theme}) => (
-  <FontAwesomeIcon icon={faThumbsDown} size={32} color={theme["background-basic-color-1"]}/>
+const ThumbsDownIcon = ({ theme }) => (
+  <FontAwesomeIcon icon={faThumbsDown} size={32} color={theme["background-basic-color-1"]} />
 );
 
 // Styles
@@ -152,6 +144,24 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+  loadingContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  loadingText: {
+    marginTop: 10,
+    color: "gray",
+    fontSize: 16,
+  },
+  errorContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  errorText: {
+    color: "red",
+    textAlign: "center",
+    marginBottom: 10,
+  },
   imageWrapper: {
     justifyContent: "center",
     alignItems: "center",
@@ -164,16 +174,6 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
     resizeMode: "contain",
-  },
-  loadingContainer: {
-    position: "absolute",
-    justifyContent: "center",
-    alignItems: "center",
-    width: "100%",
-    height: "100%",
-  },
-  greenSpinner: {
-    position: "absolute",
   },
   prizeContainer: {
     alignItems: "center",

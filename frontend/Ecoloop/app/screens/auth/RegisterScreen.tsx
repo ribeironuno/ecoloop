@@ -2,8 +2,8 @@ import React, {useState} from 'react';
 import {Button, Input, Layout, Spinner, Text} from '@ui-kitten/components';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {Dimensions, Image, ImageBackground, Platform, StyleSheet, UIManager, View} from 'react-native';
-import {saveTokenToDatabase, saveUserIdToDatabase} from '../../database/database';
-import {registerUserAPI} from '../../services/apiService';
+import {setFieldToLocalDatabase} from '../../database/database';
+import {getImageUrlAndBase64, registerUserAPI} from '../../services/apiService';
 import {registerUserRPM} from '../../services/rpmService';
 
 if (Platform.OS === 'android') {
@@ -26,14 +26,15 @@ function RegisterScreen({navigation}: NativeStackScreenProps<any>) {
         const registerData = await registerUserAPI(userName, email, password);
         const rpmRegisterData = await registerUserRPM(registerData.token);
 
-        await saveTokenToDatabase(rpmRegisterData.data.token);
-        await saveUserIdToDatabase(registerData.id);
+        await setFieldToLocalDatabase("token", rpmRegisterData.data.token);
+        await setFieldToLocalDatabase("user_id", registerData.id);
 
         // Reset state and navigate
         setLoading(false);
         setUsername('');
         setEmail('');
         setPassword('');
+
         navigation.navigate('AvatarSelectionScreen');
       } catch (error) {
         alert(`Erro: ${error.message}`);

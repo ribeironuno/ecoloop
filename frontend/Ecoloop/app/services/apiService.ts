@@ -1,4 +1,6 @@
 import config from "../../config";
+import {fetchAvatarFullBodyImage, fetchAvatarHalfBodyImage} from "./rpmService";
+import {getFieldFromLocalDatabase, setFieldToLocalDatabase} from "../database/database"
 
 const API_ENDPOINT = config.API_ENDPOINT;
 
@@ -66,4 +68,64 @@ export async function updateUsingItems(userId: string, ids: [string]) {
   }
 
   return response;
+}
+
+// Step 2: If Base64 is not in the database, fetch and convert the image
+const fetchImageAsBase64 = async (url: string): Promise<string> => {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`HTTP error! Status: ${response.status}`);
+  }
+  const blob = await response.blob();
+
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result as string);
+    reader.onerror = () => reject(new Error("Failed to convert Blob to Base64"));
+    reader.readAsDataURL(blob); // Convert Blob to Base64
+  });
+};
+
+/**
+ * Fetches the avatar image information (URL and Base64).
+ * If Base64 is not in the database, fetches it from the server, saves it, and returns the data.
+ * @returns {Promise<{ url: string, base64: string }>} Object containing the image URL and its Base64 string.
+ */
+export async function getImageUrlAndBase64(type: string, force: false): Promise<{ url: string; base64: string }> {
+  try {
+    // Step 1: Get the avatar ID and check the database for Base64
+    const avatarId = await getFieldFromLocalDatabase("avatar_id");
+
+    let baseImageUrl;
+    let avatarBase64;
+    if (type == "full_body") {
+      baseImageUrl = fetchAvatarFullBodyImage(avatarId);
+      avatarBase64 = await getFieldFromLocalDatabase("avatar_base_64_full");
+    } else {
+      baseImageUrl = fetchAvatarHalfBodyImage(avatarId);
+      avatarBase64 = await getFieldFromLocalDatabase("avatar_base_64_half");
+    }
+
+    if (avatarBase64 && !force) {
+      const url = `${baseImageUrl}?t=${new Date().getTime()}`;
+      return {url, base64: avatarBase64};
+    }
+
+    const base64Data = await fetchImageAsBase64(baseImageUrl);
+    const base64Content = base64Data.split(",")[1]; // Extract the Base64 content (without the prefix)
+
+    // Step 3: Save the Base64 to the database for future use
+    if (type == "full_body") {
+      await setFieldToLocalDatabase("avatar_base_64_full", base64Content);
+    } else {
+      await setFieldToLocalDatabase("avatar_base_64_half", base64Content);
+    }
+
+    // Return the image URL and Base64 string
+    const url = `${baseImageUrl}?t=${new Date().getTime()}`;
+    return {url, base64: base64Content};
+  } catch (error) {
+    console.error("Error in getImageUrlAndBase64:", error.message);
+    throw error;
+  }
 }

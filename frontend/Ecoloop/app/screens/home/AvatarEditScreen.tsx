@@ -7,9 +7,9 @@ import {fetchUserData} from "../../services/UserApi";
 import {useIsFocused, useNavigation} from "@react-navigation/native";
 import {FontAwesomeIcon} from "@fortawesome/react-native-fontawesome";
 import {faSave, faXmark} from "@fortawesome/free-solid-svg-icons";
-import {getAvatarIdFromDatabase, getTokenFromDatabase, getUserIdFromDatabase} from '../../database/database';
+import {getFieldFromLocalDatabase, removeFieldFromLocalDatabase} from '../../database/database';
 import {equipAsset} from "../../services/rpmService";
-import {updateUsingItems} from "../../services/apiService";
+import {getImageUrlAndBase64, updateUsingItems} from "../../services/apiService";
 import CommonTitle from "../../common/CommonTitle";
 
 const API_ENDPOINT = config.API_ENDPOINT;
@@ -32,9 +32,9 @@ function AvatarEditScreen() {
       setLoading(true);
       try {
         const [token, userId, avatarId] = await Promise.all([
-          getTokenFromDatabase(),
-          getUserIdFromDatabase(),
-          getAvatarIdFromDatabase()
+          getFieldFromLocalDatabase("token"),
+          getFieldFromLocalDatabase("user_id"),
+          getFieldFromLocalDatabase("avatar_id")
         ]);
 
         if (token) {
@@ -119,6 +119,12 @@ function AvatarEditScreen() {
       await updateUsingItems(userId, Object.values(selectedAssets));
       console.log("Items updated backend")
 
+      await removeFieldFromLocalDatabase("avatar_base_64_half");
+      await removeFieldFromLocalDatabase("avatar_base_64_full");
+
+      await getImageUrlAndBase64("full_body");
+      await getImageUrlAndBase64("half_body");
+
       navigation.navigate("AvatarScreen");
     } catch (error) {
       console.error('Error applying assets:', error);
@@ -162,7 +168,7 @@ function AvatarEditScreen() {
   return (
     <BackgroundContainer>
       <Layout style={{flex: 1, alignItems: 'center', backgroundColor: 'transparent', marginBottom: 30}}>
-        <CommonTitle text="Customiza o teu avatar!" />
+        <CommonTitle text="Customiza o teu avatar!"/>
         <View style={styles.buttonContainer}>
           <Button
             style={styles.rejectButton}
@@ -170,18 +176,20 @@ function AvatarEditScreen() {
             onPress={handleCancel}
           >
           </Button>
-          <Button
-            style={styles.applyButton}
-            accessoryLeft={() => <SaveIcon color={'rgba(255,255,255,1)'}/>}
-            onPress={handleApply}
-          >
-          </Button>
+          {!loading &&
+              <Button
+                  style={styles.applyButton}
+                  accessoryLeft={() => <SaveIcon color={'rgba(255,255,255,1)'}/>}
+                  onPress={handleApply}
+              >
+              </Button>
+          }
         </View>
         {loading ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color={"#bab86c"}/>
-            <Text style={styles.loadingText}>Estamos a realizar o processamento</Text>
-            <Text style={styles.loadingText}>Aguarde por favor</Text>
+            <Text style={styles.loadingText}>Estamos a realizar o processamento ...</Text>
+            <Text style={styles.loadingText}>Por favor aguarde</Text>
           </View>
         ) : (
           <ScrollView contentContainerStyle={styles.scrollViewContent}>
