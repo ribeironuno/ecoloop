@@ -4,11 +4,10 @@ import {Button, Text, useTheme} from "@ui-kitten/components";
 import {useIsFocused, useNavigation} from "@react-navigation/native";
 import {FontAwesomeIcon} from "@fortawesome/react-native-fontawesome";
 import {faQrcode} from "@fortawesome/free-solid-svg-icons";
-import NetInfo from "@react-native-community/netinfo";
 import config from "../../../config";
 import BackgroundContainer from "../../common/BackgroundContainer";
 import CustomModal from "../../common/ModalError";
-import {getAvatarIdFromDatabase, getTokenFromDatabase, getUserIdFromDatabase} from '../../database/database';
+import {getFieldFromLocalDatabase} from '../../database/database';
 import {fetchUserData} from "../../services/UserApi";
 import CommonTitle from "../../common/CommonTitle";
 
@@ -53,9 +52,9 @@ function RecyclingHomeScreen() {
       setLoading(true);
       try {
         const [token, userId, avatarId] = await Promise.all([
-          getTokenFromDatabase(),
-          getUserIdFromDatabase(),
-          getAvatarIdFromDatabase()
+          getFieldFromLocalDatabase("token"),
+          getFieldFromLocalDatabase("user_id"),
+          getFieldFromLocalDatabase("avatar_id")
         ]);
 
         if (token) {

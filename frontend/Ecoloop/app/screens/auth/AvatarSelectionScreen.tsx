@@ -13,7 +13,7 @@ import {
   View,
 } from 'react-native';
 import BackgroundContainer from '../../common/BackgroundContainer';
-import {getTokenFromDatabase, getUserIdFromDatabase, saveAvatarIdToDatabase} from '../../database/database';
+import {setFieldToLocalDatabase, getFieldFromLocalDatabase} from '../../database/database';
 import {updateAvatarInfo} from '../../services/apiService';
 import {fetchAvatarTemplates, assignAvatarTemplate, saveAvatarPermanently} from '../../services/rpmService';
 
@@ -34,8 +34,8 @@ function AvatarSelectionScreen({navigation}: NativeStackScreenProps<any>) {
 
     const initializeData = async () => {
       try {
-        const token = await getTokenFromDatabase();
-        const user = await getUserIdFromDatabase();
+        const token = await getFieldFromLocalDatabase("token");
+        const user = await getFieldFromLocalDatabase("user_id");
 
         if (!token) console.warn('Token is null or empty');
         if (!user) console.warn('User ID is null or empty');
@@ -77,10 +77,11 @@ function AvatarSelectionScreen({navigation}: NativeStackScreenProps<any>) {
       await saveAvatarPermanently(rpmToken, rpmData.data.id);
 
       // Save avatar ID to local database
-      await saveAvatarIdToDatabase(rpmData.data.id);
+      await setFieldToLocalDatabase("avatar_id", rpmData.data.id);
 
       // Navigate to the next screen
       navigation.navigate('BottomTabNavigation');
+
     } catch (error) {
       console.error('Error registering avatar:', error.message);
       alert('Erro ao atribuir template ao utilizador. Tente novamente.');

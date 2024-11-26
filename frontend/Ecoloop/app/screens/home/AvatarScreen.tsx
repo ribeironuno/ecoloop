@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from "react";
 import {Button, Image, Spinner, Text, View} from "native-base";
 import BackgroundContainer from "../../common/BackgroundContainer";
-import {getAvatarIdFromDatabase} from "../../database/database";
+import {getFieldFromLocalDatabase} from "../../database/database";
 import {fetchAvatarFullBodyImage} from "../../services/rpmService";
 import {StyleSheet} from "react-native";
 import Share from "react-native-share";
@@ -24,7 +24,7 @@ function AvatarScreen() {
       try {
         setLoading(true)
         setImageLoaded(false)
-        const fetchedAvatarId = await getAvatarIdFromDatabase();
+        const fetchedAvatarId = await getFieldFromLocalDatabase("avatar_id");
 
         if (fetchedAvatarId) {
           const baseImageUrl = fetchAvatarFullBodyImage(fetchedAvatarId);

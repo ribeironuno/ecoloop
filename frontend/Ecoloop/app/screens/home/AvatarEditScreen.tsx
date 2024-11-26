@@ -7,7 +7,7 @@ import {fetchUserData} from "../../services/UserApi";
 import {useIsFocused, useNavigation} from "@react-navigation/native";
 import {FontAwesomeIcon} from "@fortawesome/react-native-fontawesome";
 import {faSave, faXmark} from "@fortawesome/free-solid-svg-icons";
-import {getAvatarIdFromDatabase, getTokenFromDatabase, getUserIdFromDatabase} from '../../database/database';
+import {getFieldFromLocalDatabase} from '../../database/database';
 import {equipAsset} from "../../services/rpmService";
 import {updateUsingItems} from "../../services/apiService";
 import CommonTitle from "../../common/CommonTitle";
@@ -32,9 +32,9 @@ function AvatarEditScreen() {
       setLoading(true);
       try {
         const [token, userId, avatarId] = await Promise.all([
-          getTokenFromDatabase(),
-          getUserIdFromDatabase(),
-          getAvatarIdFromDatabase()
+          getFieldFromLocalDatabase("token"),
+          getFieldFromLocalDatabase("user_id"),
+          getFieldFromLocalDatabase("avatar_id")
         ]);
 
         if (token) {
