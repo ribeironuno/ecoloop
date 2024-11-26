@@ -12,13 +12,9 @@ const SAVE_AVATAR_PERMANENTLY_ENDPOINT = `${RPM_ENDPOINT}/v2/avatars`;
 /**
  * Registers an anonymous user.
  */
-export async function registerUserRPM(token: string) {
+export async function registerUserRPM() {
   const response = await fetch(CREATE_USER_ENDPOINT_RPM, {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    },
+    method: 'POST'
   });
 
   if (!response.ok) {

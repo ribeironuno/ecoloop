@@ -30,7 +30,6 @@ function AvatarScreen() {
           const baseImageUrl = fetchAvatarFullBodyImage(fetchedAvatarId);
           const updatedImageUrl = `${baseImageUrl}?t=${new Date().getTime()}`;
           setImageUrl(updatedImageUrl);
-          console.log(updatedImageUrl)
         }
       } catch (err) {
         console.error("Error loading avatar:", err.message);

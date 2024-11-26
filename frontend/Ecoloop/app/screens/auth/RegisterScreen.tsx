@@ -24,10 +24,16 @@ function RegisterScreen({navigation}: NativeStackScreenProps<any>) {
 
       try {
         const registerData = await registerUserAPI(userName, email, password);
-        const rpmRegisterData = await registerUserRPM(registerData.token);
 
+        console.log(registerData)
+
+        const rpmRegisterData = await registerUserRPM();
+
+
+        // Save data to local database
+        await setFieldToLocalDatabase("api_token", registerData.token);
         await setFieldToLocalDatabase("token", rpmRegisterData.data.token);
-        await setFieldToLocalDatabase("user_id", registerData.id);
+        await setFieldToLocalDatabase("user_id", registerData.userId);
 
         // Reset state and navigate
         setLoading(false);
@@ -35,6 +41,7 @@ function RegisterScreen({navigation}: NativeStackScreenProps<any>) {
         setEmail('');
         setPassword('');
         navigation.navigate('AvatarSelectionScreen');
+
       } catch (error) {
         alert(`Erro: ${error.message}`);
         setLoading(false);

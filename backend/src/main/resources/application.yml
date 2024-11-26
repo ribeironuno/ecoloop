@@ -35,3 +35,9 @@ game:
     targetEcoXp: 600
     rewardId: "77045896"
     rewardIconUrl: "https://files.readyplayer.me/asset/iconUrl/77045896/1637767650-glasses-67-1699880532330.png"
+
+jwt:
+  private:
+    key: classpath:rsa.private.key
+  public:
+    key: classpath:rsa.public.key

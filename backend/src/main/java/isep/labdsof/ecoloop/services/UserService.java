@@ -5,19 +5,23 @@ import isep.labdsof.ecoloop.dtos.*;
 import isep.labdsof.ecoloop.exceptions.GameException;
 import isep.labdsof.ecoloop.exceptions.NotFoundException;
 import isep.labdsof.ecoloop.exceptions.UnauthorizedException;
+import isep.labdsof.ecoloop.model.EcoMonthProgressDomain;
 import isep.labdsof.ecoloop.model.Level;
+import isep.labdsof.ecoloop.model.UserDomain;
 import isep.labdsof.ecoloop.model.avatar.AvatarInfoDomain;
 import isep.labdsof.ecoloop.model.quiz.QuizTokenUsed;
-import isep.labdsof.ecoloop.model.EcoMonthProgressDomain;
-import isep.labdsof.ecoloop.model.UserDomain;
 import isep.labdsof.ecoloop.repositories.QuizTokenUsedRepository;
 import isep.labdsof.ecoloop.repositories.UserRepository;
 import isep.labdsof.ecoloop.utils.DateAndTimeUtils;
 import isep.labdsof.ecoloop.utils.QRCodeUtils;
 import isep.labdsof.ecoloop.utils.RecycleAndQuizCodeUtils;
 import org.springframework.data.util.Pair;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -34,11 +38,15 @@ public class UserService {
 
     private final ConfigProperties configProperties;
 
-    public UserService(UserRepository userRepository, QuizTokenUsedRepository quizTokenUsedRepository, QuizService quizService, ConfigProperties configProperties) {
+    private final JwtEncoder jwtEncoder;
+
+
+    public UserService(UserRepository userRepository, QuizTokenUsedRepository quizTokenUsedRepository, QuizService quizService, ConfigProperties configProperties, JwtEncoder jwtEncoder) {
         this.userRepository = userRepository;
         this.quizTokenUsedRepository = quizTokenUsedRepository;
         this.quizService = quizService;
         this.configProperties = configProperties;
+        this.jwtEncoder = jwtEncoder;
     }
 
     public UserDto getUserInfo(String userId) throws NotFoundException {
@@ -48,19 +56,38 @@ public class UserService {
         return new UserDto(userDomain);
     }
 
-    public UserDto createUser(String username, String email, String password) {
+    public CreateUserResponseDto createUser(String username, String email, String password) {
+        // Check if the username already exists
         if (userRepository.findByUsername(username).isPresent()) {
             throw new IllegalArgumentException("Nome de utilizador já existe.");
         }
 
+        // Check if the email already exists
         if (userRepository.findByEmail(email).isPresent()) {
             throw new IllegalArgumentException("Email já existe.");
         }
 
-        UserDomain newUser = getUserDomain(username, email);
+        // Creates a new user
+        UserDomain newUser = getUserDomain(username, email, password);
         userRepository.save(newUser);
 
-        return new UserDto(newUser);
+        String token = generateJwtToken(email);
+
+        return new CreateUserResponseDto(newUser.getId(), token);
+    }
+
+    private String generateJwtToken(String email) {
+        Instant now = Instant.now();
+        long expiry = 30L * 24L * 3600L;
+
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .issuer("example.io")
+                .issuedAt(now)
+                .expiresAt(now.plusSeconds(expiry))
+                .subject(email)
+                .build();
+
+        return jwtEncoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();
     }
 
     public UserDto addAvatarInfoToUser(String userId, String token, String avatarId) throws NotFoundException {
@@ -250,11 +277,11 @@ public class UserService {
         return ecoMonthProgressDomain;
     }
 
-    private UserDomain getUserDomain(String username, String email) {
+    private UserDomain getUserDomain(String username, String email, String password) {
         UserDomain newUser = new UserDomain();
         newUser.setUsername(username);
         newUser.setEmail(email);
-        newUser.setPassword("password");
+        newUser.setPassword(password);
 
         Pair<Integer, Integer> actualYearAndMonth = DateAndTimeUtils.getYearAndMonth();
         int year = actualYearAndMonth.getFirst();
