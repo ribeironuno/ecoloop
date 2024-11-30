@@ -6,6 +6,8 @@ import {FontAwesomeIcon} from "@fortawesome/react-native-fontawesome";
 import {faDoorClosed} from "@fortawesome/free-solid-svg-icons";
 import {useNavigation} from "@react-navigation/native";
 import BackgroundContainer from "../../common/BackgroundContainer";
+import {setFieldToLocalDatabase, getFieldFromLocalDatabase} from '../../database/database';
+
 
 function SettingsScreen() {
 
@@ -26,7 +28,17 @@ function SettingsScreen() {
     // Functions
 
     const handleLogout = async () => {
-        navigation.navigate("RegisterScreen")
+        try {
+            await setFieldToLocalDatabase("api_token", "");
+            await setFieldToLocalDatabase("token", "");
+            await setFieldToLocalDatabase("user_id", "");
+            await setFieldToLocalDatabase("avatar_id", "");
+
+            navigation.navigate('RegisterScreen');
+
+        } catch (error) {
+            alert(`Erro: ${error.message}`);
+        }
     };
 
     return (

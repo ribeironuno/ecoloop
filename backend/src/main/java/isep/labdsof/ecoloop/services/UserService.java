@@ -16,6 +16,7 @@ import isep.labdsof.ecoloop.utils.DateAndTimeUtils;
 import isep.labdsof.ecoloop.utils.QRCodeUtils;
 import isep.labdsof.ecoloop.utils.RecycleAndQuizCodeUtils;
 import org.springframework.data.util.Pair;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
@@ -40,13 +41,18 @@ public class UserService {
 
     private final JwtEncoder jwtEncoder;
 
+    private final PasswordEncoder encoder;
 
-    public UserService(UserRepository userRepository, QuizTokenUsedRepository quizTokenUsedRepository, QuizService quizService, ConfigProperties configProperties, JwtEncoder jwtEncoder) {
+    final String emailRegex = "^[a-zA-Z0-9_+&*-]+(?:\\.[a-zA-Z0-9_+&*-]+)*@(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,}$";
+    final String passwordRegex = "^(?=.*\\d)(?=.*[a-z])(?=.*[A-Z]).{4,8}$";
+
+    public UserService(UserRepository userRepository, QuizTokenUsedRepository quizTokenUsedRepository, QuizService quizService, ConfigProperties configProperties, JwtEncoder jwtEncoder, PasswordEncoder encoder) {
         this.userRepository = userRepository;
         this.quizTokenUsedRepository = quizTokenUsedRepository;
         this.quizService = quizService;
         this.configProperties = configProperties;
         this.jwtEncoder = jwtEncoder;
+        this.encoder = encoder;
     }
 
     public UserDto getUserInfo(String userId) throws NotFoundException {
@@ -57,24 +63,37 @@ public class UserService {
     }
 
     public CreateUserResponseDto createUser(String username, String email, String password) {
-        // Check if the username already exists
+
+        if (username.length() < 3 || username.length() > 15) {
+            throw new IllegalArgumentException("O nome de utilizador deve ter entre 3 e 15 caracteres.");
+        }
+
+        if (!email.matches(emailRegex)) {
+            throw new IllegalArgumentException("Formato de email inválido.");
+        }
+
+        if (!password.matches(passwordRegex)) {
+            throw new IllegalArgumentException("A palavra-passe deve conter de 4 a 8 caracteres e incluir números e letras maiúsculas e minúsculas.");
+        }
+
+        String encodedPassword = encoder.encode(password);
+
         if (userRepository.findByUsername(username).isPresent()) {
             throw new IllegalArgumentException("Nome de utilizador já existe.");
         }
 
-        // Check if the email already exists
         if (userRepository.findByEmail(email).isPresent()) {
             throw new IllegalArgumentException("Email já existe.");
         }
 
-        // Creates a new user
-        UserDomain newUser = getUserDomain(username, email, password);
+        UserDomain newUser = getUserDomain(username, email, encodedPassword);
         userRepository.save(newUser);
 
         String token = generateJwtToken(email);
 
         return new CreateUserResponseDto(newUser.getId(), token);
     }
+
 
     private String generateJwtToken(String email) {
         Instant now = Instant.now();

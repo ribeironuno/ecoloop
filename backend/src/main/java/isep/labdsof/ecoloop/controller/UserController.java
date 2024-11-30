@@ -9,8 +9,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.security.crypto.password.PasswordEncoder;
-
 
 @Tag(name = "User Controller", description = "Endpoint for handling the logic related to the user")
 @RestController
@@ -19,25 +17,18 @@ public class UserController {
 
     private final UserService userService;
 
-    private final PasswordEncoder encoder;
-
-    public UserController(UserService userService, PasswordEncoder encoder) {
+    public UserController(UserService userService) {
         this.userService = userService;
-        this.encoder = encoder;
     }
 
     @PostMapping("/create")
     public ResponseEntity<CreateUserResponseDto> register(@RequestBody final CreateUserDto request) {
-        try {
-            CreateUserResponseDto response = userService.createUser(request.getUsername(), request.getEmail(),
-                    encoder.encode(request.getPassword()));
-            return ResponseEntity.ok()
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + response.getToken())
-                    .body(response);
+        CreateUserResponseDto response = userService.createUser(request.getUsername(), request.getEmail(),
+                request.getPassword());
 
-        } catch (final IllegalArgumentException ex) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
-        }
+        return ResponseEntity.ok()
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + response.getToken())
+                .body(response);
     }
 
     @PostMapping("/addAvatarInfo")

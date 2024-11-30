@@ -17,6 +17,8 @@ export async function registerUserAPI(username: string, email: string, password:
         body: JSON.stringify({username, email, password}),
     });
 
+    console.log(response)
+
     if (!response.ok) {
         const errorData = await response.json();
         throw new Error(errorData.message || 'Failed to register user on API.');
@@ -24,7 +26,6 @@ export async function registerUserAPI(username: string, email: string, password:
 
     return await response.json();
 }
-
 
 /**
  * Updates the avatar information for the user in the database.
