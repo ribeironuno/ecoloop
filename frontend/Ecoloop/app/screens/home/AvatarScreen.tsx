@@ -1,8 +1,7 @@
 import React, {useEffect, useState} from "react";
 import {Button, Image, Spinner, Text, View} from "native-base";
 import BackgroundContainer from "../../common/BackgroundContainer";
-import {getFieldFromLocalDatabase} from "../../database/database";
-import {fetchAvatarFullBodyImage} from "../../services/rpmService";
+import {getImageUrlAndBase64} from "../../services/apiService";
 import {StyleSheet} from "react-native";
 import Share from "react-native-share";
 import {useIsFocused, useNavigation} from "@react-navigation/native";
@@ -10,36 +9,34 @@ import CommonTitle from "../../common/CommonTitle";
 
 function AvatarScreen() {
   const navigation = useNavigation();
+  const [imageBase64, setImageBase64] = useState(null);
   const [imageUrl, setImageUrl] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [imageLoaded, setImageLoaded] = useState(false);
   const isFocused = useIsFocused();
 
-  useEffect(() => {
-    if (!isFocused) {
-      return;
+  const loadAvatar = async () => {
+    try {
+      const {url, base64} = await getImageUrlAndBase64("full_body");
+      setImageBase64(base64);
+      setImageUrl(url);
+    } catch (err) {
+      console.error("Error loading avatar:", err.message);
+      setError("Erro ao carregar o avatar. Tente novamente.");
+    } finally {
+      setLoading(false);
     }
-    const loadAvatar = async () => {
-      try {
-        setLoading(true)
-        setImageLoaded(false)
-        const fetchedAvatarId = await getFieldFromLocalDatabase("avatar_id");
+  };
 
-        if (fetchedAvatarId) {
-          const baseImageUrl = fetchAvatarFullBodyImage(fetchedAvatarId);
-          const updatedImageUrl = `${baseImageUrl}?t=${new Date().getTime()}`;
-          setImageUrl(updatedImageUrl);
-        }
-      } catch (err) {
-        console.error("Error loading avatar:", err.message);
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadAvatar();
+  useEffect(() => {
+    if (isFocused) {
+      loadAvatar();
+    }
   }, [isFocused]);
+
+  const handleRetry = () => {
+    loadAvatar();
+  };
 
   const handleEditAvatar = () => {
     navigation.navigate("AvatarEditScreen");
@@ -59,7 +56,7 @@ function AvatarScreen() {
         type: "image/png",
       });
     } catch (error) {
-      if (error.message !== 'User did not share') {
+      if (error.message !== "User did not share") {
         console.error("Error sharing image:", error.message);
       }
     }
@@ -69,41 +66,33 @@ function AvatarScreen() {
     <BackgroundContainer>
       {loading ? (
         <View style={styles.loadingContainer}>
-          <Spinner size="large" status="basic" style={styles.greenSpinner}/>
+          <Spinner size="lg" color="green.500" accessibilityLabel="Loading avatar"/>
+          <Text style={styles.loadingText}>A carregar avatar...</Text>
         </View>
       ) : error ? (
-        <Text>Error: {error}</Text>
+        <View style={styles.errorContainer}>
+          <Text style={styles.errorText}>{error}</Text>
+          <Button onPress={handleRetry} colorScheme="red" style={styles.retryButton}>
+            Tentar novamente
+          </Button>
+        </View>
       ) : (
         <>
-          <CommonTitle text="O teu avatar!" />
-          {imageUrl && (
+          <CommonTitle text="O teu avatar!"/>
+          {imageBase64 && (
             <View style={styles.imageWrapper}>
-              {!imageLoaded && (
-                <View style={styles.loadingContainer}>
-                  <Spinner size="large" status="basic" style={styles.greenSpinner}/>
-                </View>
-              )}
               <Image
-                src={imageUrl}
+                source={{uri: `data:image/png;base64,${imageBase64}`}}
                 alt="Avatar"
                 style={styles.avatarImage}
-                onLoad={() => setImageLoaded(true)}
               />
             </View>
           )}
           <View style={styles.buttonContainer}>
-            <Button
-              onPress={handleEditAvatar}
-              colorScheme="gray"
-              style={styles.roundedButton}
-            >
+            <Button onPress={handleEditAvatar} colorScheme="gray" style={styles.roundedButton}>
               Editar avatar
             </Button>
-            <Button
-              onPress={handleShareWithFriends}
-              colorScheme="green"
-              style={styles.roundedButton}
-            >
+            <Button onPress={handleShareWithFriends} colorScheme="green" style={styles.roundedButton}>
               Partilhar com amigos
             </Button>
           </View>
@@ -122,12 +111,21 @@ const styles = StyleSheet.create({
   headerText: {
     fontSize: 24,
     marginTop: 10,
-    fontWeight: 'bold',
-    textAlign: 'center',
+    fontWeight: "bold",
+    textAlign: "center",
   },
   buttonContainer: {
     width: "90%",
     marginTop: 20,
+  },
+  loadingText: {
+    fontSize: 20,
+    fontWeight: '700',
+    borderColor: '#151515',
+    fontStyle: 'italic',
+    color: '#151515',
+    textAlign: 'center',
+    marginTop: 4,
   },
   roundedButton: {
     width: "100%",
@@ -150,15 +148,27 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: "transparent",
   },
-  greenSpinner: {
-    borderColor: 'green',
+  loadingText: {
+    marginTop: 10,
+    fontSize: 16,
+    color: "gray",
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  errorText: {
+    color: "red",
+    fontSize: 16,
+    textAlign: "center",
+    marginBottom: 10,
+  },
+  retryButton: {
+    marginTop: 10,
+    borderRadius: 30,
+    paddingHorizontal: 20,
   },
 });
 

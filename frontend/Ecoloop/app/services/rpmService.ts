@@ -145,3 +145,4 @@ export async function equipAsset(avatarId: string, assets: string[], token: stri
     throw error;
   }
 }
+

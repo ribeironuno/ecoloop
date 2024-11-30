@@ -2,6 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {Button, Layout, Spinner, Text} from '@ui-kitten/components';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {
+  ActivityIndicator,
   Dimensions,
   FlatList,
   Image,
@@ -14,7 +15,7 @@ import {
 } from 'react-native';
 import BackgroundContainer from '../../common/BackgroundContainer';
 import {setFieldToLocalDatabase, getFieldFromLocalDatabase} from '../../database/database';
-import {updateAvatarInfo} from '../../services/apiService';
+import {getImageUrlAndBase64, updateAvatarInfo} from '../../services/apiService';
 import {fetchAvatarTemplates, assignAvatarTemplate, saveAvatarPermanently} from '../../services/rpmService';
 
 if (Platform.OS === 'android') {
@@ -79,6 +80,10 @@ function AvatarSelectionScreen({navigation}: NativeStackScreenProps<any>) {
       // Save avatar ID to local database
       await setFieldToLocalDatabase("avatar_id", rpmData.data.id);
 
+      // Update the avatar's photos
+      await getImageUrlAndBase64("full_body", true);
+      await getImageUrlAndBase64("half_body", true);
+
       // Navigate to the next screen
       navigation.navigate('BottomTabNavigation');
 
@@ -110,9 +115,11 @@ function AvatarSelectionScreen({navigation}: NativeStackScreenProps<any>) {
         </Text>
 
         {loading ? (
-          <View style={styles.loadingContainer}>
-            <Spinner size="large" status="basic" style={styles.greenSpinner}/>
-          </View>
+            <View style={styles.loadingContainer}>
+              <ActivityIndicator size="large" color={"#bab86c"}/>
+              <Text style={styles.loadingText}>Pode demorar um pouco ...</Text>
+              <Text style={styles.loadingText}>Por favor aguarde</Text>
+            </View>
         ) : (
           <>
             <View style={styles.tabContainer}>
@@ -181,6 +188,15 @@ const styles = StyleSheet.create({
   imageContainer: {
     alignItems: 'center',
     margin: 5,
+  },
+  loadingText: {
+    fontSize: 20,
+    fontWeight: '700',
+    borderColor: '#151515',
+    fontStyle: 'italic',
+    color: '#151515',
+    textAlign: 'center',
+    marginTop: 4,
   },
   avatarImage: {
     width: '100%',
