@@ -1,13 +1,11 @@
 package isep.labdsof.ecoloop.controller;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
-import isep.labdsof.ecoloop.dtos.IdsRequest;
-import isep.labdsof.ecoloop.dtos.QuizResultResponse;
-import isep.labdsof.ecoloop.dtos.RecycleResponse;
-import isep.labdsof.ecoloop.dtos.UserDto;
+import isep.labdsof.ecoloop.dtos.*;
 import isep.labdsof.ecoloop.exceptions.NotFoundException;
 import isep.labdsof.ecoloop.exceptions.UnauthorizedException;
 import isep.labdsof.ecoloop.services.UserService;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,12 +22,13 @@ public class UserController {
     }
 
     @PostMapping("/create")
-    public UserDto createUser(
-            @RequestParam String username,
-            @RequestParam String email,
-            @RequestParam String password
-    ) throws IllegalArgumentException {
-        return userService.createUser(username, email, password);
+    public ResponseEntity<CreateUserResponseDto> register(@RequestBody final CreateUserDto request) {
+        CreateUserResponseDto response = userService.createUser(request.getUsername(), request.getEmail(),
+                request.getPassword());
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + response.getToken())
+                .body(response);
     }
 
     @PostMapping("/addAvatarInfo")

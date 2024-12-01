@@ -7,9 +7,10 @@
   - [Recycling Process](#recycling-process)
   - [Material Recognition Process](#material-recognition-process)
   - [Push Notifications Process](#push-notifications-process)
+  - [Register User Process](#register-user-process)
   - [Stock Avatar Pick Process](#stock-avatar-pick-process)
-  - [Redeem Item](#redeem-item)
-  - [Visualization and editting of avatar](#visualization-and-edditing-of-avatar-process)
+  - [Redeem Item Process](#redeem-item-process)
+  - [Visualization and Editing of Avatar Process](#visualization-and-editing-of-avatar-process)
 
 ## Product Vision
 
@@ -86,6 +87,35 @@ The device token only needs to be stored once, ensuring the device is set up to 
 
 ![alt text](./images/push-notification-process-sequence.png)
 
+### Register User Process 
+
+The user registration process consists of two main steps: the frontend and backend operations.
+
+1. **Frontend Flow**
+
+The user enters their username, email, and password on the registration screen. The frontend validates the input. If all fields are valid, the frontend sends a POST request to the backend’s /create endpoint with the user’s information. Upon successful registration, the frontend stores the API token and user data in local storage and navigates the user to the avatar selection screen.
+
+2. **Backend Flow**
+
+The backend receives the registration request, containing the username, email, and password. The backend checks if the username and email already exist in the database and validates the format of the inputs again. The password is encoded using bcrypt for security. A new user is created and saved in the database. A JWT token is generated for the user and sent in the response headers (Authorization header) and the body (token field).
+
+If any validation fails, an error message is returned, and the frontend displays it to the user.
+
+```java
+POST /create with payload { username, email, password }.
+
+Response:
+200 OK with JSON containing user data and a token:
+
+{
+  "userId": "12345",
+  "token": "jwt_token"
+}
+```
+
+
+This process ensures secure user registration, validates input fields, and provides authentication tokens for further interactions.
+
 ### Stock Avatar Pick Process 
 
 The next sequence diagram illustrates the process flow for a user selecting a stock avatar in our application.
@@ -102,7 +132,7 @@ Once the avatar is successfully assigned, the backend updates the user's profile
 
 ![alt text](./images/stock-avatar-pick-process-sequence.png)
 
-### Redeem Item
+### Redeem Item Process
 
 The following sequence diagram illustrates the process for redeeming an item in the EcoChallenge. The process begins when the actor performs an action, such as recycling, which allows them to reach a new level in the EcoChallenge.
 
@@ -119,7 +149,7 @@ If the user decides to redeem an item:
 
 ![](./images/redeem-process-sequence.png)
 
-### Visualization and edditing of avatar process 
+### Visualization and Editing of Avatar Process 
 
 The processes of visualizing and editing are integrated, as both occur on the same screen. While viewing the avatar, the user is given the option to make edits directly.
 

@@ -1,4 +1,4 @@
-package isep.labdsof.ecoloop.service;
+package isep.labdsof.ecoloop.services;
 
 import isep.labdsof.ecoloop.dtos.UserDto;
 import isep.labdsof.ecoloop.exceptions.NotFoundException;
@@ -6,7 +6,6 @@ import isep.labdsof.ecoloop.model.EcoMonthProgressDomain;
 import isep.labdsof.ecoloop.model.UserDomain;
 import isep.labdsof.ecoloop.model.avatar.AvatarInfoDomain;
 import isep.labdsof.ecoloop.repositories.UserRepository;
-import isep.labdsof.ecoloop.services.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,8 +15,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.ArrayList;
 
-import static org.mockito.Mockito.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class AddAvatarInfoToUserTest {

@@ -11,63 +11,68 @@ const ADD_AVATAR_INFO_ENDPOINT = `${API_ENDPOINT}/user/addAvatarInfo`;
  * Registers a user in the API.
  */
 export async function registerUserAPI(username: string, email: string, password: string) {
-  const response = await fetch(
-    `${CREATE_USER_ENDPOINT_API}?username=${encodeURIComponent(username)}&email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`,
-    {method: 'POST'}
-  );
+    const response = await fetch(CREATE_USER_ENDPOINT_API, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({username, email, password}),
+    });
 
-  if (!response.ok) {
-    const errorData = await response.json();
-    throw new Error(errorData.message || 'Failed to register user on API.');
-  }
+    console.log(response)
 
-  return await response.json();
+    if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to register user on API.');
+    }
+
+    return await response.json();
 }
 
 /**
  * Updates the avatar information for the user in the database.
  */
 export async function updateAvatarInfo(userId: string, token: string, avatarId: string) {
-  const response = await fetch(
-    `${ADD_AVATAR_INFO_ENDPOINT}?userId=${encodeURIComponent(userId)}&token=${encodeURIComponent(token)}&avatarId=${encodeURIComponent(avatarId)}`,
-    {
-      method: 'POST',
+    const response = await fetch(
+        `${ADD_AVATAR_INFO_ENDPOINT}?userId=${encodeURIComponent(userId)}&token=${encodeURIComponent(token)}&avatarId=${encodeURIComponent(avatarId)}`,
+        {
+            method: 'POST',
+        }
+    );
+
+    if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to update avatar info.');
     }
-  );
 
-  if (!response.ok) {
-    const errorData = await response.json();
-    throw new Error(errorData.message || 'Failed to update avatar info.');
-  }
-
-  return response.json();
+    return response.json();
 }
 
 /**
  * Updates the using avatars
  */
 export async function updateUsingItems(userId: string, ids: [string]) {
-  console.log('ids', JSON.stringify({
-    'ids': ids
-  }))
-  const response = await fetch(
-    `${API_ENDPOINT}/user/${userId}/update-items`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
+    console.log('ids', JSON.stringify({
         'ids': ids
-      })
+    }))
+    const response = await fetch(
+        `${API_ENDPOINT}/user/${userId}/update-items`,
+        {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                'ids': ids
+            })
+        }
+    );
+
+    if (!response.ok) {
+        throw new Error('Failed to update using items info.');
     }
-  );
 
-  if (!response.ok) {
-    throw new Error('Failed to update using items info.');
-  }
-
-  return response;
+    return response;
 }
 
 // Step 2: If Base64 is not in the database, fetch and convert the image
@@ -93,7 +98,7 @@ const fetchImageAsBase64 = async (url: string): Promise<string> => {
  */
 export async function getImageUrlAndBase64(type: string, force: false): Promise<{ url: string; base64: string }> {
   try {
-    // Step 1: Get the avatar ID and check the database for Base64
+    // Get the avatar ID and check the database for Base64
     const avatarId = await getFieldFromLocalDatabase("avatar_id");
 
     let baseImageUrl;
