@@ -1,5 +1,5 @@
 const RPM_SUBDOMAIN = "ecoloop-2"
-const BACKEND_IP = "192.168.1.51"
+const BACKEND_IP = "172.18.128.35"
 
 const config = {
     development: {

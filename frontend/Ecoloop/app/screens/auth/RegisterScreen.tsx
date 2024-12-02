@@ -102,7 +102,7 @@ function RegisterScreen({navigation}: any) {
     };
 
     const handleLoginButton = () => {
-        navigation.navigate('BottomTabNavigation');
+        navigation.navigate('LoginScreen');
     };
 
     return (

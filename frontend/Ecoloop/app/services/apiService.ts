@@ -5,74 +5,121 @@ import {getFieldFromLocalDatabase, setFieldToLocalDatabase} from "../database/da
 const API_ENDPOINT = config.API_ENDPOINT;
 
 const CREATE_USER_ENDPOINT_API = `${API_ENDPOINT}/user/create`;
+const LOGIN_USER_ENDPOINT_API = `${API_ENDPOINT}/user/login`;
 const ADD_AVATAR_INFO_ENDPOINT = `${API_ENDPOINT}/user/addAvatarInfo`;
 
 /**
  * Registers a user in the API.
  */
 export async function registerUserAPI(username: string, email: string, password: string) {
+  try {
+    console.log(JSON.stringify({username, email, password}))
     const response = await fetch(CREATE_USER_ENDPOINT_API, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({username, email, password}),
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({username, email, password}),
     });
 
-    console.log(response)
-
     if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Failed to register user on API.');
+      const errorData = await response.json();
+      throw new Error(errorData.message || 'Failed to register user on API.');
     }
 
     return await response.json();
+  } catch (error) {
+    // Network errors, parsing errors, or thrown errors will be caught here
+    console.error('Registration API error:', error);
+
+    if (error instanceof TypeError) {
+      // Network errors or fetch failures
+      throw new Error('Network error. Please check your connection.');
+    }
+
+    // Re-throw the original error if it's not a network error
+    throw error;
+  }
+}
+
+/**
+ * Logs in a user in the API.
+ */
+export async function logInUser(email: string, password: string) {
+  try {
+    console.log(JSON.stringify({email, password}))
+    const response = await fetch(LOGIN_USER_ENDPOINT_API, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({email, password}),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.message || 'Algum erro ocorreu! Tente novamente.');
+    }
+
+    const loginData = await response.json()
+    console.log("User login: ", loginData)
+
+    return loginData;
+  } catch (error) {
+    if (error instanceof TypeError) {
+      // Network errors or fetch failures
+      throw new Error('Network error. Please check your connection.');
+    }
+
+    // Re-throw the original error if it's not a network error
+    throw error;
+  }
 }
 
 /**
  * Updates the avatar information for the user in the database.
  */
 export async function updateAvatarInfo(userId: string, token: string, avatarId: string) {
-    const response = await fetch(
-        `${ADD_AVATAR_INFO_ENDPOINT}?userId=${encodeURIComponent(userId)}&token=${encodeURIComponent(token)}&avatarId=${encodeURIComponent(avatarId)}`,
-        {
-            method: 'POST',
-        }
-    );
-
-    if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Failed to update avatar info.');
+  const response = await fetch(
+    `${ADD_AVATAR_INFO_ENDPOINT}?userId=${encodeURIComponent(userId)}&token=${encodeURIComponent(token)}&avatarId=${encodeURIComponent(avatarId)}`,
+    {
+      method: 'POST',
     }
+  );
 
-    return response.json();
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.message || 'Failed to update avatar info.');
+  }
+
+  return response.json();
 }
 
 /**
  * Updates the using avatars
  */
 export async function updateUsingItems(userId: string, ids: [string]) {
-    console.log('ids', JSON.stringify({
+  console.log('ids', JSON.stringify({
+    'ids': ids
+  }))
+  const response = await fetch(
+    `${API_ENDPOINT}/user/${userId}/update-items`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
         'ids': ids
-    }))
-    const response = await fetch(
-        `${API_ENDPOINT}/user/${userId}/update-items`,
-        {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                'ids': ids
-            })
-        }
-    );
-
-    if (!response.ok) {
-        throw new Error('Failed to update using items info.');
+      })
     }
+  );
 
-    return response;
+  if (!response.ok) {
+    throw new Error('Failed to update using items info.');
+  }
+
+  return response;
 }
 
 // Step 2: If Base64 is not in the database, fetch and convert the image
