@@ -8,6 +8,7 @@
   - [Material Recognition Process](#material-recognition-process)
   - [Push Notifications Process](#push-notifications-process)
   - [Register User Process](#register-user-process)
+  - [Login User Process](#login-user-process)
   - [Stock Avatar Pick Process](#stock-avatar-pick-process)
   - [Redeem Item Process](#redeem-item-process)
   - [Visualization and Editing of Avatar Process](#visualization-and-editing-of-avatar-process)
@@ -115,6 +116,14 @@ Response:
 
 
 This process ensures secure user registration, validates input fields, and provides authentication tokens for further interactions.
+
+### Login User Process
+
+The Login User Process authenticates users by validating their email and password against stored records. Upon successful validation, a JWT is generated and returned to the frontend, enabling secure and stateless communication for subsequent user actions.
+
+As part of the process, the system retrieves and caches the user’s RPM avatar metadata, including their avatar ID and token. This optimization reduces redundant queries and ensures efficient handling of avatar-related operations in the application.
+
+Error handling includes validating email format, checking for existing user records, and verifying password correctness. In case of invalid credentials, the system consistently returns an authentication failure message to maintain security and user clarity.
 
 ### Stock Avatar Pick Process 
 
