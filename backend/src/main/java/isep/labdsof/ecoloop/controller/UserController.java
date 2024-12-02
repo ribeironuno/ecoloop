@@ -31,6 +31,15 @@ public class UserController {
                 .body(response);
     }
 
+    @PostMapping("/login")
+    public ResponseEntity<LoginUserResponseDto> login(@RequestBody final LoginUserDto request) {
+        LoginUserResponseDto response = userService.loginUser(request.getEmail(), request.getPassword());
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + response.getJwtToken())
+                .body(response);
+    }
+
     @PostMapping("/addAvatarInfo")
     public UserDto addAvatarInfo(
             @RequestParam String userId,

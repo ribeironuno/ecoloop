@@ -32,7 +32,7 @@ function AvatarEditScreen() {
       setLoading(true);
       try {
         const [token, userId, avatarId] = await Promise.all([
-          getFieldFromLocalDatabase("token"),
+          getFieldFromLocalDatabase("api_token"),
           getFieldFromLocalDatabase("user_id"),
           getFieldFromLocalDatabase("avatar_id")
         ]);
@@ -111,6 +111,8 @@ function AvatarEditScreen() {
   const handleApply = async () => {
     try {
       console.log('Selected Assets:', selectedAssets);
+      console.log('avatarId:', avatarId);
+      console.log('token:', token);
       setLoading(true);
 
       await equipAsset(avatarId, Object.values(selectedAssets), token);

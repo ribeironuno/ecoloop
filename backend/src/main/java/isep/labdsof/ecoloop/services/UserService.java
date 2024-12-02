@@ -23,10 +23,7 @@ import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
 @Service
 public class UserService {
@@ -86,7 +83,7 @@ public class UserService {
             throw new IllegalArgumentException("Email já existe.");
         }
 
-        UserDomain newUser = getUserDomain(username, email, encodedPassword);
+        UserDomain newUser = createUserDomain(username, email, encodedPassword);
         userRepository.save(newUser);
 
         String token = generateJwtToken(email);
@@ -94,6 +91,31 @@ public class UserService {
         return new CreateUserResponseDto(newUser.getId(), token);
     }
 
+    public LoginUserResponseDto loginUser(String email, String password) {
+        if (!email.matches(emailRegex)) {
+            throw new IllegalArgumentException("Formato de email inválido.");
+        }
+
+        Optional<UserDomain> userOpt = userRepository.findByEmail(email);
+        if (userOpt.isEmpty()) {
+            throw new IllegalArgumentException("Falha nas credenciais, tente novamente.");
+        }
+        UserDomain user = userOpt.get();
+
+        // Remove the extra encoding here
+        if (!encoder.matches(password, user.getPassword())) {
+            throw new IllegalArgumentException("Falha nas credenciais, tente novamente.");
+        }
+
+        String jwtToken = generateJwtToken(user.getEmail());
+
+        return LoginUserResponseDto.builder()
+                .userId(user.getId())
+                .avatarId(user.getAvatarInfo().getAvatarId())
+                .avatarToken(user.getAvatarInfo().getToken())
+                .jwtToken(jwtToken)
+                .build();
+    }
 
     private String generateJwtToken(String email) {
         Instant now = Instant.now();
@@ -296,7 +318,7 @@ public class UserService {
         return ecoMonthProgressDomain;
     }
 
-    private UserDomain getUserDomain(String username, String email, String password) {
+    private UserDomain createUserDomain(String username, String email, String password) {
         UserDomain newUser = new UserDomain();
         newUser.setUsername(username);
         newUser.setEmail(email);

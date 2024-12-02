@@ -34,7 +34,7 @@ function SettingsScreen() {
             await setFieldToLocalDatabase("user_id", "");
             await setFieldToLocalDatabase("avatar_id", "");
 
-            navigation.navigate('RegisterScreen');
+            navigation.navigate('LoginScreen');
 
         } catch (error) {
             alert(`Erro: ${error.message}`);

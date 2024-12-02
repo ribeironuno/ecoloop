@@ -80,9 +80,6 @@ function AvatarSelectionScreen({navigation}: NativeStackScreenProps<any>) {
       // Save avatar ID to local database
       await setFieldToLocalDatabase("avatar_id", rpmData.data.id);
 
-      // Update the avatar's photos
-      await getImageUrlAndBase64("full_body", true);
-      await getImageUrlAndBase64("half_body", true);
 
       // Navigate to the next screen
       navigation.navigate('BottomTabNavigation');

@@ -1,6 +1,6 @@
 import {createStackNavigator} from "@react-navigation/stack";
 import * as React from "react";
-import {AvatarSelectionScreen, RegisterScreen} from "../../screens/auth";
+import {AvatarSelectionScreen,LoginScreen, RegisterScreen} from "../../screens/auth";
 import BottomTabNavigation from "../BottomTabNavigation";
 
 const AuthStack = () => {
@@ -11,6 +11,11 @@ const AuthStack = () => {
             <Stack.Screen
                 name="RegisterScreen"
                 component={RegisterScreen}
+                options={{headerShown: false}}
+            />
+            <Stack.Screen
+                name="LoginScreen"
+                component={LoginScreen}
                 options={{headerShown: false}}
             />
             <Stack.Screen
