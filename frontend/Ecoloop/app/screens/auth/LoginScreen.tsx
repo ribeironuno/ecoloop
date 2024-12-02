@@ -69,6 +69,8 @@ function LoginScreen({navigation}: any) {
         // Reset state and navigate
         setLoading(false);
         setShowErrors(false);
+        setEmail('');
+        setPassword('');
         navigation.navigate('BottomTabNavigation');
 
       } catch (error) {
