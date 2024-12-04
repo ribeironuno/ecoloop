@@ -23,6 +23,8 @@ public class QuizBootstrap implements CommandLineRunner {
 
     private static final String QUIZ_DATA_FILE = "bootstrap/quiz-data.yml";
 
+    private static final String QUIZ_UPDATE_DATA_FILE = "bootstrap/quiz-update-data.yml";
+
     public QuizBootstrap(QuizRepository quizRepository) {
         this.quizRepository = quizRepository;
     }
@@ -31,12 +33,20 @@ public class QuizBootstrap implements CommandLineRunner {
     public void run(String... args) throws Exception {
         // Adds the quizzes only if the database it is empty
         if (quizRepository.count() == 0) {
-            loadQuizzes();
+            loadQuizzes(true);
         }
     }
 
-    private void loadQuizzes() throws IOException {
-        try (InputStream is = getClass().getClassLoader().getResourceAsStream(QUIZ_DATA_FILE);
+    public void loadQuizzes(boolean defaultBehaviour) throws IOException {
+        String file;
+
+        if (defaultBehaviour) {
+            file = QUIZ_DATA_FILE;
+        } else {
+            file = QUIZ_UPDATE_DATA_FILE;
+        }
+
+        try (InputStream is = getClass().getClassLoader().getResourceAsStream(file);
              InputStreamReader reader = new InputStreamReader(is, StandardCharsets.UTF_8)) {
 
             Yaml yaml = new Yaml();
