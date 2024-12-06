@@ -13,7 +13,7 @@ import {
     TouchableOpacity,
 } from 'react-native';
 import {setFieldToLocalDatabase} from '../../database/database';
-import {registerUserAPI} from '../../services/apiService';
+import {getImageUrlAndBase64, registerUserAPI} from '../../services/apiService';
 import {registerUserRPM} from '../../services/rpmService';
 
 if (Platform.OS === 'android') {
