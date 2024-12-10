@@ -10,7 +10,7 @@ spring:
     import: classpath:.env[.properties]
   data:
     mongodb:
-      host: localhost
+      host: ${MONGO_HOST}
       port: 27017
       database: ${MONGO_DATABASE}
       username: ${MONGO_USER}

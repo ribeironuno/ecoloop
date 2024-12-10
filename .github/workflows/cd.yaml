@@ -23,9 +23,6 @@ jobs:
   build-backend-docker-image:
     runs-on: self-hosted
     needs: [checkout]
-    outputs:
-      now: ${{ needs.BuildDotEnv.outputs.now }}
-      sha_short: ${{ needs.BuildDotEnv.outputs.sha_short }}
     steps:
       - working-directory: backend
         run: |
@@ -37,6 +34,7 @@ jobs:
           echo "MONGO_USER=${{ secrets.MONGO_USER }}" >> src/main/resources/.env
           echo "MONGO_PASSWORD=${{ secrets.MONGO_PASSWORD }}" >> src/main/resources/.env
           echo "MONGO_DATABASE=${{ secrets.MONGO_DATABASE }}" >> src/main/resources/.env
+          echo "MONGO_HOST"=mongodb >> src/main/resources/.env
       - working-directory: backend
         run: mvn install -DskipTests
       - uses: docker/login-action@v3
@@ -48,12 +46,19 @@ jobs:
           NOW=$(date +'%Y-%m-%d_%Hh%Mm%Ss')
           SHA_SHORT=$(git rev-parse --short HEAD)
 
-          docker build -t simaosantos1230212/ecoloop-backend:"${NOW}_${SHA_SHORT}" .
+          docker build -t simaosantos1230212/ecoloop-backend:"${NOW}_${SHA_SHORT}" -t simaosantos1230212/ecoloop-backend:latest .
           docker push simaosantos1230212/ecoloop-backend:"${NOW}_${SHA_SHORT}"
+
+  run-backend:
+    runs-on: self-hosted
+    needs: [build-backend-docker-image]
+    steps:
+      - working-directory: docker
+        run: docker compose -f docker-compose.yml up -d
 
   build-apk:
     runs-on: self-hosted
-    needs: [build-backend-docker-image]
+    needs: [run-backend]
     steps:
       - working-directory: frontend/Ecoloop
         run: |
