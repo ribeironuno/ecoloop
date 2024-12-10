@@ -58,9 +58,8 @@ function LoginScreen({navigation}: any) {
         // Save data to local database
         await setFieldToLocalDatabase('user_id', loginData.userId);
         await setFieldToLocalDatabase('avatar_id', loginData.avatarId);
-        await setFieldToLocalDatabase('token', loginData.jwtToken);
-        await setFieldToLocalDatabase('token', loginData.jwtToken);
-        await setFieldToLocalDatabase('api_token', loginData.avatarToken);
+        await setFieldToLocalDatabase('token', loginData.avatarToken);
+        await setFieldToLocalDatabase('api_token', loginData.jwtToken);
 
         // Update the avatar's photos
         await getImageUrlAndBase64("full_body", true);
@@ -149,7 +148,7 @@ function LoginScreen({navigation}: any) {
 
                 <TouchableOpacity onPress={handleRegistrationButton}>
                   <Text style={styles.clickableText}>
-                    Não têm conta? Registe-se!
+                    Não tem conta? Registe-se!
                   </Text>
                 </TouchableOpacity>
               </>

@@ -8,8 +8,10 @@
   - [Material Recognition Process](#material-recognition-process)
   - [Push Notifications Process](#push-notifications-process)
   - [Register User Process](#register-user-process)
+  - [Stock Avatar and Lookalike Avatar Pick Process](#stock-avatar-and-lookalike-avatar-pick-process)
+    - [Stock Avatar](#stock-avatar)
+    - [Lookalike Avatar](#lookalike-avatar)
   - [Login User Process](#login-user-process)
-  - [Stock Avatar Pick Process](#stock-avatar-pick-process)
   - [Redeem Item Process](#redeem-item-process)
   - [Visualization and Editing of Avatar Process](#visualization-and-editing-of-avatar-process)
 
@@ -114,8 +116,34 @@ Response:
 }
 ```
 
-
 This process ensures secure user registration, validates input fields, and provides authentication tokens for further interactions.
+
+Now, for the avatar pick, the yser has two options: a **stock avatar or a lookalike avatar**. 
+
+### Stock Avatar and Lookalike Avatar Pick Process
+
+The user begins by entering their registration information in the mobile app. This information is sent to our backend server, which verifies and stores the data in the database before returning a response. The mobile app saves the user ID locally after receiving it from the backend.
+
+The app sends a request to the RPM API to further create an anonymous user for the avatar management. The RPM API validates the request and returns a `token` for authentication. The app stores the authentication token, allowing subsequent requests to be securely processed.
+
+Using the stored token, the mobile app requests available avatar templates in the RPM API and it proceeds to respond with it. 
+
+Then, if the user chooses:
+
+#### Stock Avatar
+
+- The user selects a preferred avatar template from the provided list. The selection is sent to the RPM API along with the token for authorization. Upon confirmation, the RPM returns an avatar ID that is associated with the user.
+- Once the avatar is successfully assigned, the backend updates the user's profile information and saves the avatar ID in the database. Finally, the backend confirms the successful assignment and updates the mobile app with the selected avatar information.
+
+#### Lookalike Avatar
+
+- The user takes a photo with the front camera of their smartphone.
+- The photo is sent in `base64` to the Ready Player Me API. Upon confirmation, the RPM returns an avatar ID that is associated with the user.
+- The backend updates the user's profile information and saves the avatar ID in the database. Finally, the backend confirms the successful assignment and updates the mobile app with the selected avatar information.
+ 
+The **sequence diagram** below illustrates the process flow for a user selecting an avatar in our application.
+
+![alt text](./images/avatar-pick-process-sequence.png)
 
 ### Login User Process
 
@@ -124,22 +152,6 @@ The Login User Process authenticates users by validating their email and passwor
 As part of the process, the system retrieves and caches the user’s RPM avatar metadata, including their avatar ID and token. This optimization reduces redundant queries and ensures efficient handling of avatar-related operations in the application.
 
 Error handling includes validating email format, checking for existing user records, and verifying password correctness. In case of invalid credentials, the system consistently returns an authentication failure message to maintain security and user clarity.
-
-### Stock Avatar Pick Process 
-
-The next sequence diagram illustrates the process flow for a user selecting a stock avatar in our application.
-
-The user begins by entering their registration information in the mobile app. It can be dummy since the real registration process was not prioritized. This information is sent to our backend server, which verifies and stores the data in the database before returning a response. The mobile app saves the user ID locally after receiving it from the backend.
-
-Then, the app sends a request to the RPM API to further create an anonymous user for the avatar management. The RPM API validates the request and returns a `token` for authentication. The app stores the authentication token, allowing subsequent requests to be securely processed.
-
-Using the stored token, the mobile app requests available avatar templates in the RPM API and it proceeds to respond with it. 
-
-The user then selects a preferred avatar template from the provided list. The selection is sent to the RPM API along with the token for authorization. Upon confirmation, the RPM returns an avatar ID that is associated with the user.
-
-Once the avatar is successfully assigned, the backend updates the user's profile information and saves the avatar ID in the database. Finally, the backend confirms the successful assignment and updates the mobile app with the selected avatar information.
-
-![alt text](./images/stock-avatar-pick-process-sequence.png)
 
 ### Redeem Item Process
 

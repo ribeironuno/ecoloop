@@ -32,7 +32,7 @@ function AvatarEditScreen() {
       setLoading(true);
       try {
         const [token, userId, avatarId] = await Promise.all([
-          getFieldFromLocalDatabase("api_token"),
+          getFieldFromLocalDatabase("token"),
           getFieldFromLocalDatabase("user_id"),
           getFieldFromLocalDatabase("avatar_id")
         ]);
