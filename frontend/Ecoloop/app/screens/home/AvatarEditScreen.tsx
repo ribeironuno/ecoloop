@@ -176,21 +176,29 @@ function AvatarEditScreen() {
                     data={assets}
                     horizontal
                     keyExtractor={(item) => item.id}
-                    renderItem={({item}) => (
-                        <TouchableOpacity
-                            onPress={() => handleSelectAsset(type, item.id)}
-                            onLongPress={() => {
-                                setSelectedItem(item);
-                                setModalVisible(true);
-                            }}
-                            style={[
-                                styles.imageContainer,
-                                selectedAssets[type] === item.id && styles.selectedImageContainer,
-                            ]}
-                        >
-                            <Image source={{uri: item.iconUrl}} style={styles.carouselImage}/>
-                        </TouchableOpacity>
-                    )}
+                    renderItem={({ item }) => {
+                        const isItemInUse = selectedAssets[type] === item.id;
+
+                        return (
+                            <TouchableOpacity
+                                onPress={() => handleSelectAsset(type, item.id)}
+                                onLongPress={() => {
+                                    if (!isItemInUse) {
+                                        setSelectedItem(item);
+                                        setModalVisible(true);
+                                    } else {
+                                        alert("Este item está em uso e não pode ser enviado.");
+                                    }
+                                }}
+                                style={[
+                                    styles.imageContainer,
+                                    selectedAssets[type] === item.id && styles.selectedImageContainer,
+                                ]}
+                            >
+                                <Image source={{ uri: item.iconUrl }} style={styles.carouselImage} />
+                            </TouchableOpacity>
+                        );
+                    }}
                     showsHorizontalScrollIndicator={false}
                 />
             )}
@@ -225,7 +233,7 @@ function AvatarEditScreen() {
                     </View>
                 ) : (
                     <ScrollView contentContainerStyle={styles.scrollViewContent}>
-                        <Text style={styles.longPressText}>Prima e mantenha num item num item para enviá-lo</Text>
+                        <Text style={styles.longPressText}>Prima e mantenha num item para enviá-lo</Text>
                         {allTypes.map((type) =>
                             renderCarousel(type, categorizedAssets[type])
                         )}
