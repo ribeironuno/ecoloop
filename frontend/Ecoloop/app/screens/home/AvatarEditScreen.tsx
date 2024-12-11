@@ -1,6 +1,16 @@
 import React, {useEffect, useState} from 'react';
 import {Button, Layout, Text} from '@ui-kitten/components';
-import {ActivityIndicator, FlatList, Image, ScrollView, StyleSheet, TouchableOpacity, View,} from 'react-native';
+import {
+    ActivityIndicator,
+    FlatList,
+    Image,
+    ScrollView,
+    StyleSheet,
+    TouchableOpacity,
+    View,
+    Modal,
+    TextInput
+} from 'react-native';
 import BackgroundContainer from "../../common/BackgroundContainer";
 import config from "../../../config";
 import {fetchUserData} from "../../services/UserApi";
@@ -18,310 +28,402 @@ const CloseIcon = ({color}) => <FontAwesomeIcon icon={faXmark} size={25} color={
 const SaveIcon = ({color}) => <FontAwesomeIcon icon={faSave} size={25} color={color}/>;
 
 function AvatarEditScreen() {
-  const navigation = useNavigation();
-  const [totalAssets, setTotalAssets] = useState([]);
-  const [selectedAssets, setSelectedAssets] = useState({});
-  const [avatarId, setAvatarId] = useState(null);
-  const [token, setToken] = useState(null);
-  const [userId, setUserId] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const isFocused = useIsFocused();
+    const navigation = useNavigation();
+    const [totalAssets, setTotalAssets] = useState([]);
+    const [selectedAssets, setSelectedAssets] = useState({});
+    const [avatarId, setAvatarId] = useState(null);
+    const [token, setToken] = useState(null);
+    const [userId, setUserId] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const isFocused = useIsFocused();
 
-  useEffect(() => {
-    const initializeData = async () => {
-      setLoading(true);
-      try {
-        const [token, userId, avatarId] = await Promise.all([
-          getFieldFromLocalDatabase("token"),
-          getFieldFromLocalDatabase("user_id"),
-          getFieldFromLocalDatabase("avatar_id")
-        ]);
+    //For sending an item
+    const [isModalVisible, setModalVisible] = useState(false);
+    const [selectedItem, setSelectedItem] = useState(null);
+    const [username, setUsername] = useState('');
 
-        if (token) {
-          console.log('Token found:', token);
-          setToken(token);
-        } else {
-          console.warn("No token found");
-        }
+    useEffect(() => {
+        const initializeData = async () => {
+            setLoading(true);
+            try {
+                const [token, userId, avatarId] = await Promise.all([
+                    getFieldFromLocalDatabase("token"),
+                    getFieldFromLocalDatabase("user_id"),
+                    getFieldFromLocalDatabase("avatar_id")
+                ]);
 
-        if (userId) {
-          console.log('User ID found:', userId);
-          setUserId(userId);
-        } else {
-          console.warn("No user found");
-        }
+                if (token) {
+                    console.log('Token found:', token);
+                    setToken(token);
+                } else {
+                    console.warn("No token found");
+                }
 
-        if (avatarId) {
-          console.log('Avatar ID found:', avatarId);
-          setAvatarId(avatarId);
-        } else {
-          console.warn("No avatarId found");
-        }
+                if (userId) {
+                    console.log('User ID found:', userId);
+                    setUserId(userId);
+                } else {
+                    console.warn("No user found");
+                }
 
-        const user = await fetchUserData(userId);
-        const allIds = [...user.usingAssets, ...user.availableAssets];
-        const body = JSON.stringify({ids: allIds});
+                if (avatarId) {
+                    console.log('Avatar ID found:', avatarId);
+                    setAvatarId(avatarId);
+                } else {
+                    console.warn("No avatarId found");
+                }
 
-        const response = await fetch(`${API_ENDPOINT}/avatar/getByList`, {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body,
-        });
+                const user = await fetchUserData(userId);
+                const allIds = [...user.usingAssets, ...user.availableAssets];
+                const body = JSON.stringify({ids: allIds});
 
-        if (response.ok) {
-          const assets = await response.json();
-          setTotalAssets(assets);
+                const response = await fetch(`${API_ENDPOINT}/avatar/getByList`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body,
+                });
 
-          const initialSelected = {};
-          user.usingAssets.forEach((id) => {
-            const asset = assets.find((item) => item.id === id);
-            if (asset) initialSelected[asset.type] = id;
-          });
-          setSelectedAssets(initialSelected);
-        }
-      } catch (error) {
-        console.error('Error fetching data:', error);
-      } finally {
-        setLoading(false);
-      }
+                if (response.ok) {
+                    const assets = await response.json();
+                    setTotalAssets(assets);
+
+                    const initialSelected = {};
+                    user.usingAssets.forEach((id) => {
+                        const asset = assets.find((item) => item.id === id);
+                        if (asset) initialSelected[asset.type] = id;
+                    });
+                    setSelectedAssets(initialSelected);
+                }
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        if (isFocused) initializeData();
+    }, [isFocused]);
+
+    const categorizedAssets = totalAssets.reduce((categories, asset) => {
+        const type = asset.type;
+        if (!categories[type]) categories[type] = [];
+        categories[type].push(asset);
+        return categories;
+    }, {});
+
+    const allTypes = [
+        "headwear", "facemask", "glasses", "top", "bottom", "footwear",
+    ];
+
+    allTypes.forEach((type) => {
+        if (!categorizedAssets[type]) categorizedAssets[type] = [];
+    });
+
+    const handleSelectAsset = (type, assetId) => {
+        setSelectedAssets((prev) => ({...prev, [type]: assetId}));
     };
 
-    if (isFocused) initializeData();
-  }, [isFocused]);
+    const handleApply = async () => {
+        try {
+            console.log('Selected Assets:', selectedAssets);
+            console.log('avatarId:', avatarId);
+            console.log('token:', token);
+            setLoading(true);
 
-  const categorizedAssets = totalAssets.reduce((categories, asset) => {
-    const type = asset.type;
-    if (!categories[type]) categories[type] = [];
-    categories[type].push(asset);
-    return categories;
-  }, {});
+            await equipAsset(avatarId, Object.values(selectedAssets), token);
+            console.log("Equipped")
 
-  const allTypes = [
-    "headwear", "facemask", "glasses", "top", "bottom", "footwear",
-  ];
+            await updateUsingItems(userId, Object.values(selectedAssets));
+            console.log("Items updated backend")
 
-  allTypes.forEach((type) => {
-    if (!categorizedAssets[type]) categorizedAssets[type] = [];
-  });
+            await removeFieldFromLocalDatabase("avatar_base_64_half");
+            await removeFieldFromLocalDatabase("avatar_base_64_full");
 
-  const handleSelectAsset = (type, assetId) => {
-    setSelectedAssets((prev) => ({...prev, [type]: assetId}));
-  };
+            await getImageUrlAndBase64("full_body");
+            await getImageUrlAndBase64("half_body");
 
-  const handleApply = async () => {
-    try {
-      console.log('Selected Assets:', selectedAssets);
-      console.log('avatarId:', avatarId);
-      console.log('token:', token);
-      setLoading(true);
+            navigation.navigate("AvatarScreen");
+        } catch (error) {
+            console.error('Error applying assets:', error);
+            alert('Failed to apply assets. Please try again.');
+        } finally {
+            setLoading(false);
+        }
+    };
 
-      await equipAsset(avatarId, Object.values(selectedAssets), token);
-      console.log("Equipped")
+    const handleCancel = () => {
+        navigation.navigate("AvatarScreen");
+    };
 
-      await updateUsingItems(userId, Object.values(selectedAssets));
-      console.log("Items updated backend")
+    const handleSendItem = () => {
+        if (username.trim()) {
+            console.log(`Sending ${selectedItem.name} to ${username}`);
+            setModalVisible(false);
+            setUsername('');
+            alert(`Item enviado para ${username}!`);
+        } else {
+            alert('Por favor, insira um nome de utilizador.');
+        }
+    };
 
-      await removeFieldFromLocalDatabase("avatar_base_64_half");
-      await removeFieldFromLocalDatabase("avatar_base_64_full");
-
-      await getImageUrlAndBase64("full_body");
-      await getImageUrlAndBase64("half_body");
-
-      navigation.navigate("AvatarScreen");
-    } catch (error) {
-      console.error('Error applying assets:', error);
-      alert('Failed to apply assets. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleCancel = () => {
-    navigation.navigate("AvatarScreen");
-  };
-
-  const renderCarousel = (type, assets) => (
-    <View key={type} style={styles.carouselSection}>
-      <Text style={styles.carouselTitle}>{printType(type) + " (" + assets.length + ")"}</Text>
-      {assets.length === 0 ? (
-        <Text style={styles.emptyMessage}>Sem artigos desbloquados</Text>
-      ) : (
-        <FlatList
-          data={assets}
-          horizontal
-          keyExtractor={(item) => item.id}
-          renderItem={({item}) => (
-            <TouchableOpacity
-              onPress={() => handleSelectAsset(type, item.id)}
-              style={[
-                styles.imageContainer,
-                selectedAssets[type] === item.id && styles.selectedImageContainer,
-              ]}
-            >
-              <Image source={{uri: item.iconUrl}} style={styles.carouselImage}/>
-            </TouchableOpacity>
-          )}
-          showsHorizontalScrollIndicator={false}
-        />
-      )}
-    </View>
-  );
-
-  return (
-    <BackgroundContainer>
-      <Layout style={{flex: 1, alignItems: 'center', backgroundColor: 'transparent', marginBottom: 30}}>
-        <CommonTitle text="Customiza o teu avatar!"/>
-        <View style={styles.buttonContainer}>
-          <Button
-            style={styles.rejectButton}
-            accessoryLeft={() => <CloseIcon color={'rgba(255,255,255,1)'}/>}
-            onPress={handleCancel}
-          >
-          </Button>
-          {!loading &&
-              <Button
-                  style={styles.applyButton}
-                  accessoryLeft={() => <SaveIcon color={'rgba(255,255,255,1)'}/>}
-                  onPress={handleApply}
-              >
-              </Button>
-          }
-        </View>
-        {loading ? (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={"#bab86c"}/>
-            <Text style={styles.loadingText}>Estamos a realizar o processamento ...</Text>
-            <Text style={styles.loadingText}>Por favor aguarde</Text>
-          </View>
-        ) : (
-          <ScrollView contentContainerStyle={styles.scrollViewContent}>
-            {allTypes.map((type) =>
-              renderCarousel(type, categorizedAssets[type])
+    const renderCarousel = (type, assets) => (
+        <View key={type} style={styles.carouselSection}>
+            <Text style={styles.carouselTitle}>{printType(type) + " (" + assets.length + ")"}</Text>
+            {assets.length === 0 ? (
+                <Text style={styles.emptyMessage}>Sem artigos desbloquados</Text>
+            ) : (
+                <FlatList
+                    data={assets}
+                    horizontal
+                    keyExtractor={(item) => item.id}
+                    renderItem={({item}) => (
+                        <TouchableOpacity
+                            onPress={() => handleSelectAsset(type, item.id)}
+                            onLongPress={() => {
+                                setSelectedItem(item);
+                                setModalVisible(true);
+                            }}
+                            style={[
+                                styles.imageContainer,
+                                selectedAssets[type] === item.id && styles.selectedImageContainer,
+                            ]}
+                        >
+                            <Image source={{uri: item.iconUrl}} style={styles.carouselImage}/>
+                        </TouchableOpacity>
+                    )}
+                    showsHorizontalScrollIndicator={false}
+                />
             )}
-          </ScrollView>
-        )}
-      </Layout>
-    </BackgroundContainer>
-  );
+        </View>
+    );
+
+    return (
+        <BackgroundContainer>
+            <Layout style={{flex: 1, alignItems: 'center', backgroundColor: 'transparent', marginBottom: 30}}>
+                <CommonTitle text="Customiza o teu avatar!"/>
+                <View style={styles.buttonContainer}>
+                    <Button
+                        style={styles.rejectButton}
+                        accessoryLeft={() => <CloseIcon color={'rgba(255,255,255,1)'}/>}
+                        onPress={handleCancel}
+                    >
+                    </Button>
+                    {!loading &&
+                        <Button
+                            style={styles.applyButton}
+                            accessoryLeft={() => <SaveIcon color={'rgba(255,255,255,1)'}/>}
+                            onPress={handleApply}
+                        >
+                        </Button>
+                    }
+                </View>
+                {loading ? (
+                    <View style={styles.loadingContainer}>
+                        <ActivityIndicator size="large" color={"#bab86c"}/>
+                        <Text style={styles.loadingText}>Estamos a realizar o processamento ...</Text>
+                        <Text style={styles.loadingText}>Por favor aguarde</Text>
+                    </View>
+                ) : (
+                    <ScrollView contentContainerStyle={styles.scrollViewContent}>
+                        <Text style={styles.longPressText}>Prima e mantenha num item num item para enviá-lo</Text>
+                        {allTypes.map((type) =>
+                            renderCarousel(type, categorizedAssets[type])
+                        )}
+                    </ScrollView>
+                )}
+                <Modal visible={isModalVisible} transparent={true} animationType="slide">
+                    <View style={styles.modalContainer}>
+                        <View style={styles.modalContent}>
+                            {selectedItem && (
+                                <>
+                                    <Image source={{uri: selectedItem.iconUrl}} style={styles.modalImage}/>
+                                    <Text style={styles.modalTitle}>Insira o nome de utilizador para o qual pretende enviar o item</Text>
+                                </>
+                            )}
+                            <TextInput
+                                style={styles.input}
+                                placeholder="Insira o nome de utilizador"
+                                value={username}
+                                onChangeText={setUsername}
+                            />
+                            <Button onPress={handleSendItem} style={styles.sendButton}>Send!</Button>
+                            <Button onPress={() => setModalVisible(false)} style={styles.cancelButton}>Cancel</Button>
+                        </View>
+                    </View>
+                </Modal>
+            </Layout>
+        </BackgroundContainer>
+    );
 }
 
 function printType(val) {
-  switch (val) {
-    case "hair" :
-      return "Cabelo";
-    case "headwear" :
-      return "Chapéus";
-    case "facemask" :
-      return "Máscaras";
-    case "glasses" :
-      return "Óculos";
-    case "top" :
-      return "Parte superior";
-    case "bottom" :
-      return "Parte inferior";
-    case "outfit" :
-      return "Outfit completo";
-    case "footwear" :
-      return "Calçado";
-  }
+    switch (val) {
+        case "hair" :
+            return "Cabelo";
+        case "headwear" :
+            return "Chapéus";
+        case "facemask" :
+            return "Máscaras";
+        case "glasses" :
+            return "Óculos";
+        case "top" :
+            return "Parte superior";
+        case "bottom" :
+            return "Parte inferior";
+        case "outfit" :
+            return "Outfit completo";
+        case "footwear" :
+            return "Calçado";
+    }
 }
 
 const styles = StyleSheet.create({
-  headerText: {
-    fontSize: 24,
-    marginTop: 15,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    fontFamily: 'Radioz',
-  },
-  buttonContainer: {
-    flexDirection: 'row',
-    width: '80%',
-    justifyContent: 'flex-end',
-  },
-  applyButton: {
-    marginVertical: 20,
-    marginLeft: 15,
-    width: '20%',
-    alignSelf: 'flex-end',
-    textAlign: 'right',
-    borderRadius: 20,
-    backgroundColor: '#046e05',
-    borderColor: 'transparent',
-  },
-  rejectButton: {
-    marginVertical: 20,
-    width: '20%',
-    alignSelf: 'flex-end',
-    textAlign: 'right',
-    borderRadius: 100,
-    backgroundColor: '#af3939',
-    borderColor: 'transparent',
-  },
-  scrollViewContent: {
-    paddingBottom: 20,
-    marginBottom: 90
-  },
-  carouselSection: {
-    marginBottom: 30,
-    paddingHorizontal: 10,
-  },
-  carouselTitle: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    color: '#444',
-    marginBottom: 10,
-    marginLeft: 10,
-    textAlign: 'left',
-  },
-  imageContainer: {
-    marginHorizontal: 10,
-    borderColor: '#c9e0b4',
-    borderWidth: 3,
-    backgroundColor: '#bfd5be',
-    borderRadius: 35,
-    shadowColor: '#e8f1e1',
-    shadowRadius: 100,
-    elevation: 3,
-  },
-  selectedImageContainer: {
-    marginHorizontal: 10,
-    borderColor: '#3a7a31',
-    borderWidth: 3,
-    backgroundColor: '#9eec9a',
-    borderRadius: 35,
-    shadowColor: '#294d60',
-    shadowRadius: 100,
-    elevation: 3,
-  },
-  carouselImage: {
-    width: 100,
-    height: 100,
-  },
-  emptyMessage: {
-    fontSize: 20,
-    fontWeight: '700',
-    borderColor: '#151515',
-    fontStyle: 'italic',
-    color: '#151515',
-    textAlign: 'center',
-    marginTop: 25,
-    marginBottom: 10
-  },
-  loadingText: {
-    fontSize: 20,
-    fontWeight: '700',
-    borderColor: '#151515',
-    fontStyle: 'italic',
-    color: '#151515',
-    textAlign: 'center',
-    marginTop: 4,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
+    headerText: {
+        fontSize: 24,
+        marginTop: 15,
+        fontWeight: 'bold',
+        textAlign: 'center',
+        fontFamily: 'Radioz',
+    },
+    buttonContainer: {
+        flexDirection: 'row',
+        width: '80%',
+        justifyContent: 'flex-end',
+    },
+    applyButton: {
+        marginVertical: 20,
+        marginLeft: 15,
+        width: '20%',
+        alignSelf: 'flex-end',
+        textAlign: 'right',
+        borderRadius: 20,
+        backgroundColor: '#046e05',
+        borderColor: 'transparent',
+    },
+    rejectButton: {
+        marginVertical: 20,
+        width: '20%',
+        alignSelf: 'flex-end',
+        textAlign: 'right',
+        borderRadius: 100,
+        backgroundColor: '#af3939',
+        borderColor: 'transparent',
+    },
+    scrollViewContent: {
+        paddingBottom: 20,
+        marginBottom: 90
+    },
+    carouselSection: {
+        marginBottom: 30,
+        paddingHorizontal: 10,
+    },
+    carouselTitle: {
+        fontSize: 22,
+        fontWeight: 'bold',
+        color: '#444',
+        marginBottom: 10,
+        marginLeft: 10,
+        textAlign: 'left',
+    },
+    imageContainer: {
+        marginHorizontal: 10,
+        borderColor: '#c9e0b4',
+        borderWidth: 3,
+        backgroundColor: '#bfd5be',
+        borderRadius: 35,
+        shadowColor: '#e8f1e1',
+        shadowRadius: 100,
+        elevation: 3,
+    },
+    selectedImageContainer: {
+        marginHorizontal: 10,
+        borderColor: '#3a7a31',
+        borderWidth: 3,
+        backgroundColor: '#9eec9a',
+        borderRadius: 35,
+        shadowColor: '#294d60',
+        shadowRadius: 100,
+        elevation: 3,
+    },
+    carouselImage: {
+        width: 100,
+        height: 100,
+    },
+    emptyMessage: {
+        fontSize: 20,
+        fontWeight: '700',
+        borderColor: '#151515',
+        fontStyle: 'italic',
+        color: '#151515',
+        textAlign: 'center',
+        marginTop: 25,
+        marginBottom: 10
+    },
+    loadingText: {
+        fontSize: 20,
+        fontWeight: '700',
+        borderColor: '#151515',
+        fontStyle: 'italic',
+        color: '#151515',
+        textAlign: 'center',
+        marginTop: 4,
+    },
+    loadingContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    modalContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    },
+    modalContent: {
+        width: '80%',
+        backgroundColor: 'white',
+        padding: 20,
+        borderRadius: 10,
+        alignItems: 'center',
+    },
+    modalImage: {
+        width: 100,
+        height: 100,
+        marginBottom: 15,
+    },
+    modalTitle: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        marginBottom: 15,
+        textAlign: "center"
+    },
+    input: {
+        width: '100%',
+        padding: 10,
+        borderWidth: 1,
+        borderColor: '#ccc',
+        borderRadius: 5,
+        marginBottom: 15,
+    },
+    sendButton: {
+        backgroundColor: '#28a745',
+        paddingVertical: 10,
+        paddingHorizontal: 20,
+        borderRadius: 5,
+    },
+    cancelButton: {
+        backgroundColor: '#dc3545',
+        paddingVertical: 10,
+        paddingHorizontal: 20,
+        borderRadius: 5,
+        marginTop: 10,
+    },
+    longPressText: {
+        color: "gray",
+        textAlign: "center",
+        fontSize: 16,
+        marginBottom: 20
+    }
 });
 
 export default AvatarEditScreen;

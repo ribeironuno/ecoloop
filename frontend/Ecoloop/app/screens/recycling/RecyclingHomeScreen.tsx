@@ -193,11 +193,11 @@ const styles = StyleSheet.create({
   },
   titleContainer: {
     alignItems: "center",
-    paddingVertical: 35,
+    paddingVertical: 0,
   },
   imgContainer: {
     alignItems: "center",
-    paddingVertical: 25,
+    paddingVertical: 50,
   },
   userDataContainer: {
     flex: 1,
