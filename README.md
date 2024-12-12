@@ -14,6 +14,7 @@
   - [Login User Process](#login-user-process)
   - [Redeem Item Process](#redeem-item-process)
   - [Visualization and Editing of Avatar Process](#visualization-and-editing-of-avatar-process)
+  - [Send Item Process](#send-item-process)
 
 ## Product Vision
 
@@ -177,3 +178,25 @@ The processes of visualizing and editing are integrated, as both occur on the sa
 When entering the editing mode, the available assets are retrieved from the database and displayed to the user. The user can select new outfit components or accessories. To save the changes, an API call is made to the ReadyPlayerMe update the selected assets, after to our backend saving it in the database. Once the changes are successfully saved, the avatar is refreshed to reflect the updates, ensuring the user always sees the latest version of their customized avatar.
 
 ![alt text](./images/visualization-edition-process.png)
+
+### Send Item Process
+
+The Send Item Process enables users to transfer items to another user.
+
+The process begins when a user clicks the "Send" button in the mobile app. 
+The app sends a `POST` request to the backend's `/user/sendItem` endpoint with the necessary details, such as the sender's ID, the recipient's username, and the item to be transferred.
+
+Upon receiving the request, the backend performs several validation checks:
+
+1. Validates Sending User ID: Ensures the sender’s ID is valid and exists in the system.
+2. Validates Receiving User Username: Confirms the username of the recipient exists in the database.
+3. Checks Item Ownership: Verifies that the sender owns the item being transferred.
+4. Checks Item Duplication: Ensures that the recipient doesn’t already own the item.
+
+If all validations pass, the backend updates the database - removes the item from the sending user's item list and adds the item to the receiving user's item list.
+
+Below is the sequence diagram illustrating this process:
+
+![](./images/send_item_sequence.png)
+
+---
