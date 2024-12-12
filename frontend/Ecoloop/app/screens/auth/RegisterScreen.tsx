@@ -183,7 +183,7 @@ function RegisterScreen({navigation}: any) {
 
                                 <TouchableOpacity onPress={handleLoginButton}>
                                     <Text style={styles.clickableText}>
-                                        Já tenho uma conta! Entrar
+                                        Já tem conta? Faça Login!
                                     </Text>
                                 </TouchableOpacity>
                             </>

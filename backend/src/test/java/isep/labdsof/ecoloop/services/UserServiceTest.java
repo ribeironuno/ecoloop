@@ -142,6 +142,134 @@ class UserServiceTest {
         assertThrows(GameException.class, () -> userService.redeem(userId, 1));
     }
 
+    @Test
+    void sendItem_ShouldTransferItemSuccessfully() throws NotFoundException {
+        // Arrange
+        String sendingUserId = "user1";
+        String receivingUsername = "user2";
+        String itemId = "item1";
+
+        // Mock sending user
+        UserDomain sendingUser = new UserDomain();
+        sendingUser.setId(sendingUserId);
+        sendingUser.setAvailableAssets(new ArrayList<>(List.of(itemId, "item2")));
+
+        // Mock receiving user
+        UserDomain receivingUser = new UserDomain();
+        receivingUser.setUsername(receivingUsername);
+        receivingUser.setAvailableAssets(new ArrayList<>());
+
+        when(userRepository.findById(sendingUserId)).thenReturn(Optional.of(sendingUser));
+        when(userRepository.findByUsername(receivingUsername)).thenReturn(Optional.of(receivingUser));
+
+        // Act
+        userService.sendItem(sendingUserId, receivingUsername, itemId);
+
+        // Assert
+        // Check the updated available assets
+        assertFalse(sendingUser.getAvailableAssets().contains(itemId), "Item should be removed from sender");
+        assertTrue(receivingUser.getAvailableAssets().contains(itemId), "Item should be added to receiver");
+
+        // Verify the save operations
+        verify(userRepository, times(1)).save(sendingUser);
+        verify(userRepository, times(1)).save(receivingUser);
+    }
+
+    @Test
+    void sendItem_ShouldThrowException_WhenSendingUserNotFound() {
+        // Arrange
+        String sendingUserId = "invalidUser";
+        String receivingUsername = "user2";
+        String itemId = "item1";
+
+        when(userRepository.findById(sendingUserId)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        NotFoundException exception = assertThrows(NotFoundException.class, () -> {
+            userService.sendItem(sendingUserId, receivingUsername, itemId);
+        });
+
+        assertEquals("Utilizador não existe!", exception.getMessage());
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void sendItem_ShouldThrowException_WhenReceivingUserNotFound() {
+        // Arrange
+        String sendingUserId = "user1";
+        String receivingUsername = "invalidUser";
+        String itemId = "item1";
+
+        UserDomain sendingUser = new UserDomain();
+        sendingUser.setId(sendingUserId);
+        sendingUser.setAvailableAssets(new ArrayList<>(List.of(itemId)));
+
+        when(userRepository.findById(sendingUserId)).thenReturn(Optional.of(sendingUser));
+        when(userRepository.findByUsername(receivingUsername)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        NotFoundException exception = assertThrows(NotFoundException.class, () -> {
+            userService.sendItem(sendingUserId, receivingUsername, itemId);
+        });
+
+        assertEquals("Nome de utilizador não encontrado!", exception.getMessage());
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void sendItem_ShouldThrowException_WhenItemNotInSenderAssets() {
+        // Arrange
+        String sendingUserId = "user1";
+        String receivingUsername = "user2";
+        String itemId = "item1";
+
+        UserDomain sendingUser = new UserDomain();
+        sendingUser.setId(sendingUserId);
+        sendingUser.setAvailableAssets(new ArrayList<>(List.of("item2"))); // Item1 not present
+
+        UserDomain receivingUser = new UserDomain();
+        receivingUser.setUsername(receivingUsername);
+        receivingUser.setAvailableAssets(new ArrayList<>());
+
+        when(userRepository.findById(sendingUserId)).thenReturn(Optional.of(sendingUser));
+        when(userRepository.findByUsername(receivingUsername)).thenReturn(Optional.of(receivingUser));
+
+        // Act & Assert
+        NotFoundException exception = assertThrows(NotFoundException.class, () -> {
+            userService.sendItem(sendingUserId, receivingUsername, itemId);
+        });
+
+        assertEquals("Asset não encontrado na lista do utilizador!", exception.getMessage());
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void sendItem_ShouldThrowException_WhenReceiverAlreadyHasItem() {
+        // Arrange
+        String sendingUserId = "user1";
+        String receivingUsername = "user2";
+        String itemId = "item1";
+
+        UserDomain sendingUser = new UserDomain();
+        sendingUser.setId(sendingUserId);
+        sendingUser.setAvailableAssets(new ArrayList<>(List.of(itemId, "item2")));
+
+        UserDomain receivingUser = new UserDomain();
+        receivingUser.setUsername(receivingUsername);
+        receivingUser.setAvailableAssets(new ArrayList<>(List.of(itemId))); // Already has the item
+
+        when(userRepository.findById(sendingUserId)).thenReturn(Optional.of(sendingUser));
+        when(userRepository.findByUsername(receivingUsername)).thenReturn(Optional.of(receivingUser));
+
+        // Act & Assert
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
+            userService.sendItem(sendingUserId, receivingUsername, itemId);
+        });
+
+        assertEquals("O utilizador já possui este item!", exception.getMessage());
+        verify(userRepository, never()).save(any());
+    }
+
     private List<Level> getLevels() {
         Level levelOne = new Level();
         levelOne.setAchieved(false);
@@ -170,5 +298,4 @@ class UserServiceTest {
         levels.add(levelThree);
         return levels;
     }
-
 }

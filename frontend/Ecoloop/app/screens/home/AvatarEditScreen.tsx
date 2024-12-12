@@ -19,7 +19,7 @@ import {FontAwesomeIcon} from "@fortawesome/react-native-fontawesome";
 import {faSave, faXmark} from "@fortawesome/free-solid-svg-icons";
 import {getFieldFromLocalDatabase, removeFieldFromLocalDatabase} from '../../database/database';
 import {equipAsset} from "../../services/rpmService";
-import {getImageUrlAndBase64, updateUsingItems} from "../../services/apiService";
+import {getImageUrlAndBase64, sendItem, updateUsingItems} from "../../services/apiService";
 import CommonTitle from "../../common/CommonTitle";
 
 const API_ENDPOINT = config.API_ENDPOINT;
@@ -41,66 +41,50 @@ function AvatarEditScreen() {
     const [isModalVisible, setModalVisible] = useState(false);
     const [selectedItem, setSelectedItem] = useState(null);
     const [username, setUsername] = useState('');
+    const [errorMessage, setErrorMessage] = useState('');
+
+    const initializeData = async () => {
+        setLoading(true);
+        try {
+            const [token, userId, avatarId] = await Promise.all([
+                getFieldFromLocalDatabase("token"),
+                getFieldFromLocalDatabase("user_id"),
+                getFieldFromLocalDatabase("avatar_id")
+            ]);
+
+            if (token) setToken(token);
+            if (userId) setUserId(userId);
+            if (avatarId) setAvatarId(avatarId);
+
+            const user = await fetchUserData(userId);
+            const allIds = [...user.usingAssets, ...user.availableAssets];
+            const body = JSON.stringify({ ids: allIds });
+
+            const response = await fetch(`${API_ENDPOINT}/avatar/getByList`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body,
+            });
+
+            if (response.ok) {
+                const assets = await response.json();
+                setTotalAssets(assets);
+
+                const initialSelected = {};
+                user.usingAssets.forEach((id) => {
+                    const asset = assets.find((item) => item.id === id);
+                    if (asset) initialSelected[asset.type] = id;
+                });
+                setSelectedAssets(initialSelected);
+            }
+        } catch (error) {
+            console.error('Error fetching data:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
-        const initializeData = async () => {
-            setLoading(true);
-            try {
-                const [token, userId, avatarId] = await Promise.all([
-                    getFieldFromLocalDatabase("token"),
-                    getFieldFromLocalDatabase("user_id"),
-                    getFieldFromLocalDatabase("avatar_id")
-                ]);
-
-                if (token) {
-                    console.log('Token found:', token);
-                    setToken(token);
-                } else {
-                    console.warn("No token found");
-                }
-
-                if (userId) {
-                    console.log('User ID found:', userId);
-                    setUserId(userId);
-                } else {
-                    console.warn("No user found");
-                }
-
-                if (avatarId) {
-                    console.log('Avatar ID found:', avatarId);
-                    setAvatarId(avatarId);
-                } else {
-                    console.warn("No avatarId found");
-                }
-
-                const user = await fetchUserData(userId);
-                const allIds = [...user.usingAssets, ...user.availableAssets];
-                const body = JSON.stringify({ids: allIds});
-
-                const response = await fetch(`${API_ENDPOINT}/avatar/getByList`, {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body,
-                });
-
-                if (response.ok) {
-                    const assets = await response.json();
-                    setTotalAssets(assets);
-
-                    const initialSelected = {};
-                    user.usingAssets.forEach((id) => {
-                        const asset = assets.find((item) => item.id === id);
-                        if (asset) initialSelected[asset.type] = id;
-                    });
-                    setSelectedAssets(initialSelected);
-                }
-            } catch (error) {
-                console.error('Error fetching data:', error);
-            } finally {
-                setLoading(false);
-            }
-        };
-
         if (isFocused) initializeData();
     }, [isFocused]);
 
@@ -155,15 +139,31 @@ function AvatarEditScreen() {
         navigation.navigate("AvatarScreen");
     };
 
-    const handleSendItem = () => {
+    const handleSendItem = async () => {
         if (username.trim()) {
-            console.log(`Sending ${selectedItem.name} to ${username}`);
-            setModalVisible(false);
-            setUsername('');
-            alert(`Item enviado para ${username}!`);
+            try {
+                console.log(`Sending ${selectedItem.name} to ${username}`);
+                await sendItem(userId, username, selectedItem.id);
+                setErrorMessage('');
+                alert(`Item enviado para ${username}!`);
+
+                setModalVisible(false);
+                setUsername('');
+
+                await initializeData();
+            } catch (error) {
+                console.log('Erro ao enviar item: ', error.message);
+                setErrorMessage(error.message);
+            }
         } else {
-            alert('Por favor, insira um nome de utilizador.');
+            setErrorMessage('Por favor, insira um nome de utilizador.');
         }
+    };
+
+    const handleCancelSendItem = () => {
+        setUsername('');
+        setErrorMessage('');
+        setModalVisible(false);
     };
 
     const renderCarousel = (type, assets) => (
@@ -187,7 +187,7 @@ function AvatarEditScreen() {
                                         setSelectedItem(item);
                                         setModalVisible(true);
                                     } else {
-                                        alert("Este item está em uso e não pode ser enviado.");
+                                        alert("Este item está em uso. Não pode ser enviado.");
                                     }
                                 }}
                                 style={[
@@ -244,7 +244,7 @@ function AvatarEditScreen() {
                         <View style={styles.modalContent}>
                             {selectedItem && (
                                 <>
-                                    <Image source={{uri: selectedItem.iconUrl}} style={styles.modalImage}/>
+                                    <Image source={{ uri: selectedItem.iconUrl }} style={styles.modalImage} />
                                     <Text style={styles.modalTitle}>Insira o nome de utilizador para o qual pretende enviar o item</Text>
                                 </>
                             )}
@@ -254,8 +254,9 @@ function AvatarEditScreen() {
                                 value={username}
                                 onChangeText={setUsername}
                             />
-                            <Button onPress={handleSendItem} style={styles.sendButton}>Send!</Button>
-                            <Button onPress={() => setModalVisible(false)} style={styles.cancelButton}>Cancel</Button>
+                            {errorMessage && <Text style={styles.errorMessage}>{errorMessage}</Text>}
+                            <Button onPress={handleSendItem} style={styles.sendButton}>Enviar!</Button>
+                            <Button onPress={handleCancelSendItem} style={styles.cancelButton}>Cancelar</Button>
                         </View>
                     </View>
                 </Modal>
@@ -410,8 +411,9 @@ const styles = StyleSheet.create({
         padding: 10,
         borderWidth: 1,
         borderColor: '#ccc',
-        borderRadius: 5,
         marginBottom: 15,
+        borderRadius: 5,
+        color: "black"
     },
     sendButton: {
         backgroundColor: '#28a745',
@@ -431,6 +433,13 @@ const styles = StyleSheet.create({
         textAlign: "center",
         fontSize: 16,
         marginBottom: 20
+    },
+    errorMessage: {
+        color: 'red',
+        fontSize: 14,
+        marginTop: 0,
+        marginBottom: 20,
+        textAlign: 'center',
     }
 });
 

@@ -181,3 +181,20 @@ export async function getImageUrlAndBase64(type: string, force: false): Promise<
     throw error;
   }
 }
+
+export async function sendItem(sendingUserId: string, receivingUsername: string, itemId: string) {
+  const response = await fetch(`${API_ENDPOINT}/user/sendItem`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ sendingUserId, receivingUsername, itemId }),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.message || 'Failed to send item.');
+  }
+
+  return response;
+}
