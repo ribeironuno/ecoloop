@@ -260,6 +260,38 @@ public class UserService {
         this.userRepository.save(userDomain);
     }
 
+    public void sendItem(String sendingUserId, String receivingUsername, String itemId) throws NotFoundException {
+
+        System.out.println(sendingUserId);
+        System.out.println(receivingUsername);
+        System.out.println(itemId);
+
+        UserDomain sendingUserDomain = this.userRepository.findById(sendingUserId)
+                .orElseThrow(() -> new NotFoundException("Utilizador não existe!"));
+
+        UserDomain receivingUserDomain = this.userRepository.findByUsername(receivingUsername)
+                .orElseThrow(() -> new NotFoundException("Nome de utilizador não encontrado!"));
+
+        List<String> sendingUserUpdatedAvailableAssets = new ArrayList<>(sendingUserDomain.getAvailableAssets());
+        if (!sendingUserUpdatedAvailableAssets.remove(itemId)) {
+            throw new NotFoundException("Asset não encontrado na lista do utilizador!");
+        }
+
+        if (receivingUserDomain.getAvailableAssets().contains(itemId)) {
+            throw new IllegalArgumentException("O utilizador já possui este item!");
+        }
+
+        sendingUserDomain.setAvailableAssets(sendingUserUpdatedAvailableAssets);
+
+        List<String> receivingUserUpdatedAvailableAssets = new ArrayList<>(receivingUserDomain.getAvailableAssets());
+        receivingUserUpdatedAvailableAssets.add(itemId);
+        receivingUserDomain.setAvailableAssets(receivingUserUpdatedAvailableAssets);
+
+        this.userRepository.save(sendingUserDomain);
+        this.userRepository.save(receivingUserDomain);
+    }
+
+
     public void updateUsingItems(String userId, List<String> usingItems) throws NotFoundException {
         UserDomain userDomain = this.userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User not found"));

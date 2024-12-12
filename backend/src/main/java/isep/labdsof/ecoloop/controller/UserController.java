@@ -91,4 +91,11 @@ public class UserController {
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
+    @PostMapping("/sendItem")
+    public ResponseEntity<Void> sendItem(
+            @RequestBody SendItemDto body
+    ) throws NotFoundException {
+        this.userService.sendItem(body.getSendingUserId(), body.getReceivingUsername(), body.getItemId());
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
 }

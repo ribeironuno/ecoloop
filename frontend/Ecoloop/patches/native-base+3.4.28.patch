@@ -1,5 +1,5 @@
 diff --git a/node_modules/native-base/src/core/NativeBaseProvider.tsx b/node_modules/native-base/src/core/NativeBaseProvider.tsx
-index 43b4bd1..2a1106b 100644
+index 43b4bd1..6fae359 100644
 --- a/node_modules/native-base/src/core/NativeBaseProvider.tsx
 +++ b/node_modules/native-base/src/core/NativeBaseProvider.tsx
 @@ -1,27 +1,18 @@
@@ -40,31 +40,12 @@ index 43b4bd1..2a1106b 100644
  
  // For SSR to work, we need to pass initial insets as 0 values on web.
  
-@@ -29,8 +20,8 @@ import { ResponsiveQueryProvider } from '../utils/useResponsiveQuery';
- const defaultInitialWindowMetricsBasedOnPlatform: Metrics | null = Platform.select(
-   {
-     web: {
--      frame: { x: 0, y: 0, width: 0, height: 0 },
--      insets: { top: 0, left: 0, right: 0, bottom: 0 },
-+      frame: {x: 0, y: 0, width: 0, height: 0},
-+      insets: {top: 0, left: 0, right: 0, bottom: 0},
-     },
-     default: defaultInitialWindowMetrics,
-   }
-@@ -93,8 +84,8 @@ const NativeBaseProvider = (props: NativeBaseProviderProps) => {
-           >
+@@ -94,7 +85,7 @@ const NativeBaseProvider = (props: NativeBaseProviderProps) => {
              <OverlayProvider isSSR>
                <ToastProvider>
--                <InitializeToastRef />
+                 <InitializeToastRef />
 -                <SSRProvider>{children}</SSRProvider>
-+                <InitializeToastRef/>
 +                {children}
                </ToastProvider>
              </OverlayProvider>
            </HybridProvider>
-@@ -110,4 +101,4 @@ const InitializeToastRef = () => {
-   return null;
- };
- 
--export { NativeBaseProvider };
-+export {NativeBaseProvider};
