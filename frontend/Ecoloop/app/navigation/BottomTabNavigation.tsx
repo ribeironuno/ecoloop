@@ -12,7 +12,7 @@ import { Layout, useTheme } from "@ui-kitten/components";
 import * as React from "react";
 import AvatarScreen from "../screens/home/AvatarScreen";
 import SettingsScreen from "../screens/settings/SettingsScreen";
-import { RecyclingStack, MaterialRecognizerStack } from "./stacks";
+import {RecyclingStack, MaterialRecognizerStack, GiftStack} from "./stacks";
 import { MonthlyChallenge } from "../screens/monthlyChallenge";
 import AvatarStack from "./stacks/AvatarStack";
 

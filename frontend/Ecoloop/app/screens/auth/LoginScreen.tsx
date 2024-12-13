@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {Button, Input, Layout, Spinner, Text} from '@ui-kitten/components';
 import {
   Dimensions,
@@ -12,7 +12,7 @@ import {
   ScrollView,
   TouchableOpacity,
 } from 'react-native';
-import {setFieldToLocalDatabase} from '../../database/database';
+import {setFieldToLocalDatabase, getFieldFromLocalDatabase} from '../../database/database';
 import {getImageUrlAndBase64, logInUser, registerUserAPI} from '../../services/apiService';
 import {registerUserRPM} from '../../services/rpmService';
 
@@ -36,6 +36,25 @@ function LoginScreen({navigation}: any) {
   const [emailError, setEmailError] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [showErrors, setShowErrors] = useState(false);
+
+  const checkAndNavigateToHome = async () => {
+    try {
+      const user_id = await getFieldFromLocalDatabase('user_id');
+      const avatar_id = await getFieldFromLocalDatabase('avatar_id');
+      const token = await getFieldFromLocalDatabase('token');
+      const api_token = await getFieldFromLocalDatabase('api_token');
+
+      if (user_id && avatar_id && token && api_token) {
+        navigation.navigate('BottomTabNavigation'); // Navigate to the home page
+      }
+    } catch (error) {
+      console.error('Error checking fields from database:', error);
+    }
+  };
+  // Call the check function on component mount
+  useEffect(() => {
+    checkAndNavigateToHome();
+  }, []);
 
   const validateEmail = async () => {
     if (!emailRegex.test(email)) {

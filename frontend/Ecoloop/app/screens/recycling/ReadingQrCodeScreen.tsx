@@ -94,7 +94,8 @@ function RecyclingHomeScreen() {
   });
 
   const handleCancelPress = () => {
-    navigation.navigate("RecyclingHomeScreen");
+    //navigation.navigate("RecyclingHomeScreen");
+    navigation.navigate("SuccessQuizScreen");
   };
 
   if (!hasPermission) {
