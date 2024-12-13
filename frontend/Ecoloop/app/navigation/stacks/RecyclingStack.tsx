@@ -5,6 +5,8 @@ import {
   ReadingQrCodeScreen,
   RecyclingHomeScreen,
   SuccessQRScreen,
+  SuccessQuizScreen,
+  GiftScreen
 } from "../../screens/recycling/index";
 
 const RecyclingStack = () => {
@@ -18,8 +20,18 @@ const RecyclingStack = () => {
         options={{headerShown: false}}
       />
       <Stack.Screen
+        name="GiftScreen"
+        component={GiftScreen}
+        options={{headerShown: false}}
+      />
+      <Stack.Screen
         name="SuccessQRScreen"
         component={SuccessQRScreen}
+        options={{headerShown: false}}
+      />
+      <Stack.Screen
+        name="SuccessQuizScreen"
+        component={SuccessQuizScreen}
         options={{headerShown: false}}
       />
       <Stack.Screen

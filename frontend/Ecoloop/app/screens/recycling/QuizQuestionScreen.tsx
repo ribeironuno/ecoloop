@@ -107,12 +107,11 @@ const QuizQuestionScreen = () => {
     setSelectedAnswer(index);
     const result = await submitAnswer(index);
     if (result && result.wasCorrect) {
-      setFeedbackSplash("correct");
+      navigation.navigate("SuccessQuizScreen");
+      return;
     } else {
       setFeedbackSplash("incorrect");
     }
-
-    setHasNavigated(true);
 
     setTimeout(() => {
       navigation.reset({index: 0, routes: [{name: "RecyclingHomeScreen"}]});
@@ -121,7 +120,7 @@ const QuizQuestionScreen = () => {
 
   // Fallback action if timer expires
   useEffect(() => {
-    if (timerExpired && !hasNavigated) {
+    if (timerExpired && !hasNavigated && feedbackSplash === "incorrect") {
       setHasNavigated(true);
 
       setTimeout(() => {
@@ -168,7 +167,7 @@ const QuizQuestionScreen = () => {
             />
         }
 
-        {timerExpired && (
+        {timerExpired && !feedbackSplash && (
           <View style={styles.feedbackSplash}>
             <Text category="h4" status="danger">Acabou o tempo!</Text>
           </View>

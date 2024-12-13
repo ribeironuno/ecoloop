@@ -4,12 +4,12 @@ import {
     ActivityIndicator,
     FlatList,
     Image,
+    Modal,
     ScrollView,
     StyleSheet,
+    TextInput,
     TouchableOpacity,
-    View,
-    Modal,
-    TextInput
+    View
 } from 'react-native';
 import BackgroundContainer from "../../common/BackgroundContainer";
 import config from "../../../config";
