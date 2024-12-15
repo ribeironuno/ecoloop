@@ -12,10 +12,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -298,4 +295,51 @@ class UserServiceTest {
         levels.add(levelThree);
         return levels;
     }
+
+    @Test
+    void visit_ShouldUpdateLastVisitAndIncrementStreak_WhenPreviousVisitIsDifferentDay() throws NotFoundException {
+        String userId = "testUserId";
+        UserDomain user = new UserDomain();
+        user.setId(userId);
+        Calendar yesterday = Calendar.getInstance();
+        yesterday.add(Calendar.DAY_OF_YEAR, -1); // Set last visit to yesterday
+        user.setLastVisit(yesterday.getTime());
+        user.setStreakVisits(5);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        userService.visit(userId);
+
+        assertNotNull(user.getLastVisit());
+        assertEquals(6, user.getStreakVisits(), "Streak should increment by 1");
+        Calendar lastVisitCal = Calendar.getInstance();
+        lastVisitCal.setTime(user.getLastVisit());
+        assertEquals(Calendar.getInstance().get(Calendar.DAY_OF_YEAR), lastVisitCal.get(Calendar.DAY_OF_YEAR),
+                "Last visit should be updated to today");
+        verify(userRepository, times(1)).save(user);
+    }
+
+    @Test
+    void visit_ShouldInitializeLastVisitAndStreak_WhenNoPreviousVisit() throws NotFoundException {
+        String userId = "testUserId";
+        UserDomain user = new UserDomain();
+        user.setId(userId);
+        user.setLastVisit(null); 
+        user.setStreakVisits(0);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        // Act
+        userService.visit(userId);
+
+        // Assert
+        assertNotNull(user.getLastVisit(), "Last visit should be initialized");
+        assertEquals(1, user.getStreakVisits(), "Streak should start at 1");
+        Calendar lastVisitCal = Calendar.getInstance();
+        lastVisitCal.setTime(user.getLastVisit());
+        assertEquals(Calendar.getInstance().get(Calendar.DAY_OF_YEAR), lastVisitCal.get(Calendar.DAY_OF_YEAR),
+                "Last visit should be updated to today");
+        verify(userRepository, times(1)).save(user);
+    }
+
 }
