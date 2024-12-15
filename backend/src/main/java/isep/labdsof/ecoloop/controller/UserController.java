@@ -98,4 +98,11 @@ public class UserController {
         this.userService.sendItem(body.getSendingUserId(), body.getReceivingUsername(), body.getItemId());
         return new ResponseEntity<>(HttpStatus.OK);
     }
+
+    @PostMapping("/{id}/visit")
+    public ResponseEntity<Void> sendItem(@PathVariable String id) throws NotFoundException {
+        this.userService.visit(id);
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
+
 }
