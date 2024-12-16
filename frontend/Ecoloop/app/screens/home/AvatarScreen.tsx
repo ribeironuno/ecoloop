@@ -1,16 +1,20 @@
-import React, {useEffect, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
+import {Animated, StyleSheet, TouchableOpacity} from "react-native";
 import {Button, Image, Spinner, Text, View} from "native-base";
 import BackgroundContainer from "../../common/BackgroundContainer";
+import {getFieldFromLocalDatabase} from "../../database/database";
 import {getImageUrlAndBase64} from "../../services/apiService";
-import {StyleSheet} from "react-native";
 import Share from "react-native-share";
 import {useIsFocused, useNavigation} from "@react-navigation/native";
 import CommonTitle from "../../common/CommonTitle";
+import config from "../../../config";
 
 function AvatarScreen() {
   const navigation = useNavigation();
   const [imageBase64, setImageBase64] = useState(null);
   const [imageUrl, setImageUrl] = useState(null);
+  const [dayStreak, setDayStreak] = useState(null);
+  const [userId, setUserId] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
   const isFocused = useIsFocused();
@@ -23,6 +27,35 @@ function AvatarScreen() {
     } catch (err) {
       console.error("Error loading avatar:", err.message);
       setError("Erro ao carregar o avatar. Tente novamente.");
+    }
+  };
+
+  const fetchUserData = async () => {
+    try {
+      const id = await getFieldFromLocalDatabase("user_id");
+      setUserId(id);
+
+      if (id) {
+        const responseVisit = await fetch(`${config.API_ENDPOINT}/user/${id}/visit`, {
+          method: "POST",
+        });
+        if (!responseVisit.ok) {
+          console.error("Failed to mark visit user data:", responseVisit.statusText);
+        }
+
+        const response = await fetch(`${config.API_ENDPOINT}/user/${id}`, {
+          method: "GET",
+        });
+
+        if (response.ok) {
+          const result = await response.json();
+          setDayStreak(result.streakVisits);
+        } else {
+          console.error("Failed to fetch user data:", response.statusText);
+        }
+      }
+    } catch (error) {
+      console.error("Error fetching user data:", error);
     } finally {
       setLoading(false);
     }
@@ -30,13 +63,11 @@ function AvatarScreen() {
 
   useEffect(() => {
     if (isFocused) {
-      loadAvatar();
+      (async () => {
+        await Promise.all([loadAvatar(), fetchUserData()]);
+      })();
     }
   }, [isFocused]);
-
-  const handleRetry = () => {
-    loadAvatar();
-  };
 
   const handleEditAvatar = () => {
     navigation.navigate("AvatarEditScreen");
@@ -86,6 +117,16 @@ function AvatarScreen() {
                 alt="Avatar"
                 style={styles.avatarImage}
               />
+              <View style={styles.streakBadge}
+              >
+                <Text style={styles.streakText}>
+                  {dayStreak === 1 ? `🌱 1ª visita em streak` :
+                    dayStreak === 2 ? `🌿 ${dayStreak} visitas em streak` :
+                      dayStreak === 3 ? `🌴 ${dayStreak} visitas em streak` :
+                        dayStreak === 4 ? `🌳 ${dayStreak} visitas em streak` :
+                          `🔥 ${dayStreak} visitas em streak`}
+                </Text>
+              </View>
             </View>
           )}
           <View style={styles.buttonContainer}>
@@ -116,16 +157,7 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     width: "90%",
-    marginTop: 20,
-  },
-  loadingText: {
-    fontSize: 20,
-    fontWeight: '700',
-    borderColor: '#151515',
-    fontStyle: 'italic',
-    color: '#151515',
-    textAlign: 'center',
-    marginTop: 4,
+    marginTop: 40,
   },
   roundedButton: {
     width: "100%",
@@ -142,17 +174,37 @@ const styles = StyleSheet.create({
   avatarImage: {
     width: 300,
     height: 575,
+    marginTop: 80,
     marginBottom: 20,
+  },
+  streakBadge: {
+    position: "absolute",
+    top: 25,
+    left: -35,
+    backgroundColor: "#e6f8e4",
+    borderColor: "#037025",
+    borderWidth: 2,
+    borderRadius: 20,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    zIndex: 10,
+  },
+  claimText: {
+    color: "#6b6a6a",
+    position: "absolute",
+    top: 2,
+    left: -19,
+    fontSize: 13,
+  },
+  streakText: {
+    color: "#000",
+    fontWeight: "bold",
+    fontSize: 14,
   },
   loadingContainer: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-  },
-  loadingText: {
-    marginTop: 10,
-    fontSize: 16,
-    color: "gray",
   },
   errorContainer: {
     flex: 1,

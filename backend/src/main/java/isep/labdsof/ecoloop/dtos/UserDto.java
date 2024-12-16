@@ -33,6 +33,8 @@ public class UserDto {
         this.avatarInfoDto = new AvatarInfoDto(user.getAvatarInfo());
         this.availableAssets = user.getAvailableAssets();
         this.usingAssets = user.getUsingAssets();
+        this.streakVisits = user.getStreakVisits();
+        this.lastVisit = user.getLastVisit();
     }
 
     // Personal information
@@ -60,5 +62,9 @@ public class UserDto {
     private List<String> availableAssets;
 
     private List<String> usingAssets;
+
+    private int streakVisits;
+
+    private Date lastVisit;
 
 }

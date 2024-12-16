@@ -308,6 +308,33 @@ public class UserService {
         }
     }
 
+    public void visit(String userId) throws NotFoundException {
+        UserDomain userDomain = this.userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+
+        Date today = new Date();
+
+        Calendar lastVisitCal = Calendar.getInstance();
+        Calendar todayCal = Calendar.getInstance();
+        todayCal.setTime(today);
+
+        if (userDomain.getLastVisit() == null) {
+            userDomain.setLastVisit(today);
+            userDomain.setStreakVisits(1);
+            this.userRepository.save(userDomain);
+            return;
+        }
+
+        lastVisitCal.setTime(userDomain.getLastVisit());
+
+        if (lastVisitCal.get(Calendar.YEAR) != todayCal.get(Calendar.YEAR) ||
+            lastVisitCal.get(Calendar.DAY_OF_YEAR) < todayCal.get(Calendar.DAY_OF_YEAR)) {
+            userDomain.setLastVisit(today);
+            userDomain.setStreakVisits(userDomain.getStreakVisits() + 1);
+            this.userRepository.save(userDomain);
+        }
+    }
+
     private EcoMonthProgressDomain resetMonthlyProgress(int year, int month) {
         EcoMonthProgressDomain ecoMonthProgressDomain = new EcoMonthProgressDomain();
         ecoMonthProgressDomain.setYear(year);

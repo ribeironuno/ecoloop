@@ -13,9 +13,12 @@ const RecyclingStack = () => {
   const Stack = createStackNavigator();
 
   return (
-    <Stack.Navigator>
+    <Stack.Navigator
+      initialRouteName="RecyclingHomeScreen"
+    >
       <Stack.Screen
         name="RecyclingHomeScreen"
+
         component={RecyclingHomeScreen}
         options={{headerShown: false}}
       />
