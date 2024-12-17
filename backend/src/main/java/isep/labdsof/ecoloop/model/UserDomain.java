@@ -48,6 +48,8 @@ public class UserDomain {
 
     private int streakVisits;
 
+    private int rewardCount;
+
     private Date lastVisit;
 
 }

@@ -18,7 +18,6 @@ const RecyclingStack = () => {
     >
       <Stack.Screen
         name="RecyclingHomeScreen"
-
         component={RecyclingHomeScreen}
         options={{headerShown: false}}
       />

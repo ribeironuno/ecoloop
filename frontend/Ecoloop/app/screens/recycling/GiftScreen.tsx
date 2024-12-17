@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { StyleSheet, Text, View, Image, Pressable } from "react-native";
+import { useFocusEffect } from '@react-navigation/native';
 import CommonTitle from "../../common/CommonTitle";
 
 export default function GiftScreen() {
@@ -15,6 +16,14 @@ export default function GiftScreen() {
       return () => clearTimeout(timeout);
     }
   }, [open]);
+
+  // Reset state when the screen is focused
+  useFocusEffect(
+    React.useCallback(() => {
+      setOpen(false);
+      setOpened(false);
+    }, [])
+  );
 
   return (
     <View style={styles.backgroundWrapper}>
@@ -76,10 +85,10 @@ const styles = StyleSheet.create({
     resizeMode: "contain",
   },
   textContainer: {
-    flexDirection: "column", // Ensures the titles are stacked vertically
-    alignItems: "center", // Horizontally center the text within the container
-    justifyContent: "center", // Optionally center vertically
-    width: "100%", // Ensures it takes full width of the parent container
-    marginTop: 30, // Adds margin to the top
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    width: "100%",
+    marginTop: 30,
   },
 });

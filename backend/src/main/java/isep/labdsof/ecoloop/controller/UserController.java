@@ -105,4 +105,10 @@ public class UserController {
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
+    @GetMapping("/{id}/takeReward")
+    public ResponseEntity<Void> removeVisit(@PathVariable String id) throws NotFoundException {
+        this.userService.removeVisit(id);
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
+
 }
