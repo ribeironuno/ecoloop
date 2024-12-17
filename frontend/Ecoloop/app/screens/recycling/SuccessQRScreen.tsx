@@ -97,7 +97,7 @@ const PrizeSection = ({ data, navigation, theme }) => (
   <View style={styles.prizeContainer}>
     <Text category="h3">Ganhou {data.xpEarned || 0} ecoXP!</Text>
     <Text category="h6" style={styles.description}>
-      Quer aumentar o seu prémio ao mesmo tempo que melhora o seu conhecimento?
+      Quer tentar ganhar um prémio ao mesmo tempo que melhora o seu conhecimento?
     </Text>
 
     <View style={styles.buttonContainer}>

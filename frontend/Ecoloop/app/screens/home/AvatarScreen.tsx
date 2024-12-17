@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from "react";
 import {Animated, StyleSheet, TouchableOpacity} from "react-native";
-import {Button, Image, Spinner, Text, View} from "native-base";
+import {Alert, Button, Image, Spinner, Text, View} from "native-base";
 import BackgroundContainer from "../../common/BackgroundContainer";
 import {getFieldFromLocalDatabase} from "../../database/database";
 import {getImageUrlAndBase64} from "../../services/apiService";
@@ -15,9 +15,13 @@ function AvatarScreen() {
   const [imageUrl, setImageUrl] = useState(null);
   const [dayStreak, setDayStreak] = useState(null);
   const [userId, setUserId] = useState(null);
+  const [rewardCount, setRewardCount] = useState(0);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
   const isFocused = useIsFocused();
+
+  const badgeScale = useRef(new Animated.Value(1)).current;
+  const badgeOpacity = useRef(new Animated.Value(0)).current;
 
   const loadAvatar = async () => {
     try {
@@ -27,6 +31,38 @@ function AvatarScreen() {
     } catch (err) {
       console.error("Error loading avatar:", err.message);
       setError("Erro ao carregar o avatar. Tente novamente.");
+    }
+  };
+
+  const handleTakeReward = async () => {
+    try {
+      if (rewardCount <= 0) return;
+
+      // Make the API call using fetch
+      const response = await fetch(
+        `${config.API_ENDPOINT}/user/${userId}/takeReward`,
+        {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        }
+      );
+
+      if (response.ok) {
+        const res = await response.text();
+        console.log(res)
+        navigation.navigate('RecyclingStack', {
+          screen: 'GiftScreen',
+        });
+      } else {
+        const errorData = await response.text();
+        console.error('Error taking reward 1 :', errorData);
+        Alert.alert('Erro', 'Não foi possível resgatar o presente');
+      }
+    } catch (error) {
+      console.error('Error taking reward 2 :', error);
+      Alert.alert('Erro', 'Ocorreu um erro ao tentar resgatar o presente');
     }
   };
 
@@ -50,6 +86,7 @@ function AvatarScreen() {
         if (response.ok) {
           const result = await response.json();
           setDayStreak(result.streakVisits);
+          setRewardCount(result.rewardCounter)
         } else {
           console.error("Failed to fetch user data:", response.statusText);
         }
@@ -68,6 +105,58 @@ function AvatarScreen() {
       })();
     }
   }, [isFocused]);
+
+  useEffect(() => {
+    // Stop any running animations
+    badgeScale.stopAnimation();
+    badgeOpacity.stopAnimation();
+
+    if (!loading && dayStreak !== null) {
+      if (rewardCount > 0) {
+        // Start bounce animation if dayStreak >= rewardStreak
+        Animated.sequence([
+          Animated.timing(badgeOpacity, {
+            toValue: 1,
+            duration: 500,
+            useNativeDriver: true,
+          }),
+          Animated.loop(
+            Animated.sequence([
+              Animated.timing(badgeScale, {
+                toValue: 1.1,
+                duration: 500,
+                useNativeDriver: true,
+              }),
+              Animated.timing(badgeScale, {
+                toValue: 1,
+                duration: 500,
+                useNativeDriver: true,
+              }),
+            ])
+          ),
+        ]).start();
+      } else {
+        // Ensure badge is hidden when dayStreak < rewardStreak
+        Animated.timing(badgeOpacity, {
+          toValue: 100,
+          duration: 500,
+          useNativeDriver: true,
+        }).start();
+      }
+    }
+  }, [loading, dayStreak, rewardCount]);
+
+  const handleRetry = () => {
+    (async () => {
+      setLoading(true);
+      await Promise.all([loadAvatar(), fetchUserData()]);
+      setLoading(false);
+    })();
+  };
+
+  const handleClaimGift = () => {
+    navigation.navigate("ClaimGiftScreen");
+  };
 
   const handleEditAvatar = () => {
     navigation.navigate("AvatarEditScreen");
@@ -117,16 +206,42 @@ function AvatarScreen() {
                 alt="Avatar"
                 style={styles.avatarImage}
               />
-              <View style={styles.streakBadge}
+              {/* Badge overlay with animation */}
+              {dayStreak && rewardCount > 0 &&
+                  <Text style={[
+                    styles.claimText,
+                    rewardCount === 1 ? styles.singleRewardText : styles.multiRewardText
+                  ]}>
+                    {rewardCount === 1 ? 'Click para abrir o 🎁' : `Click para abrir um 🎁 de ${rewardCount}`}
+                  </Text>
+              }
+
+              <Animated.View
+                style={[
+                  styles.streakBadge,
+                  {
+                    opacity: badgeOpacity,
+                    transform: [{scale: badgeScale}],
+                  },
+                ]}
               >
-                <Text style={styles.streakText}>
-                  {dayStreak === 1 ? `🌱 1ª visita em streak` :
-                    dayStreak === 2 ? `🌿 ${dayStreak} visitas em streak` :
-                      dayStreak === 3 ? `🌴 ${dayStreak} visitas em streak` :
-                        dayStreak === 4 ? `🌳 ${dayStreak} visitas em streak` :
-                          `🔥 ${dayStreak} visitas em streak`}
-                </Text>
-              </View>
+                <TouchableOpacity
+                  onPress={rewardCount > 0 ? handleTakeReward : null}
+                  disabled={rewardCount === 0}
+                >
+                  <Text style={styles.streakText}>
+                    {(() => {
+                      const iconMap = [
+                        '🌱', '🌿', '🌴', '🌳', '🔥',
+                        '🌱', '🌿', '🌴', '🌳', '🔥'
+                      ];
+
+                      const index = (dayStreak - 1) % 5;
+                      return `${iconMap[index]} ${dayStreak} visitas em streak`;
+                    })()}
+                  </Text>
+                </TouchableOpacity>
+              </Animated.View>
             </View>
           )}
           <View style={styles.buttonContainer}>
@@ -190,11 +305,16 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   claimText: {
-    color: "#6b6a6a",
     position: "absolute",
     top: 2,
     left: -19,
     fontSize: 13,
+  },
+  singleRewardText: {
+    left: -7,
+  },
+  multiRewardText: {
+    left: -31,
   },
   streakText: {
     color: "#000",

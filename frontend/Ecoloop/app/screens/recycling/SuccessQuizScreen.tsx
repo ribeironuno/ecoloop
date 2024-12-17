@@ -100,9 +100,9 @@ const CanvasLoader = ({imageBase64, loading, error, onRetry}) => (
 // Prize Section with Buttons
 const PrizeSection = ({data, navigation, theme}) => (
   <View style={styles.prizeContainer}>
-    <Text category="h3">Respota certa!</Text>
+    <Text category="h3">Resposta certa!</Text>
     <Text category="h6" style={styles.description}>
-      Como recompensa ganhou um presente!
+      Como recompensa ganhou um presente 🎁
     </Text>
 
     <View style={styles.buttonContainer}>
@@ -110,7 +110,7 @@ const PrizeSection = ({data, navigation, theme}) => (
         onPress={() => navigation.navigate("GiftScreen", {data})}
         accessoryLeft={() => <GiftBox theme={theme}/>}
       >
-        Quero abri-lo!
+        Quero abrir!
       </Button>
       <Button
         onPress={() => navigation.navigate("RecyclingHomeScreen")}
