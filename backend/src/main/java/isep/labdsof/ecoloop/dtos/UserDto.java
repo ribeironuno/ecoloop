@@ -8,6 +8,7 @@ import lombok.Setter;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 @Getter
 @Setter
@@ -35,6 +36,7 @@ public class UserDto {
         this.usingAssets = user.getUsingAssets();
         this.streakVisits = user.getStreakVisits();
         this.lastVisit = user.getLastVisit();
+        this.unlockingAssets = user.getUnlockingAssets();
         this.rewardCounter = user.getRewardCount();
     }
 
@@ -69,5 +71,7 @@ public class UserDto {
     private int rewardCounter;
 
     private Date lastVisit;
+
+    private List<Map<String, List<Integer>>> unlockingAssets;
 
 }
