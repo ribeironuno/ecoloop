@@ -35,6 +35,7 @@ public class UserDto {
         this.usingAssets = user.getUsingAssets();
         this.streakVisits = user.getStreakVisits();
         this.lastVisit = user.getLastVisit();
+        this.rewardCounter = user.getRewardCount();
     }
 
     // Personal information
@@ -64,6 +65,8 @@ public class UserDto {
     private List<String> usingAssets;
 
     private int streakVisits;
+
+    private int rewardCounter;
 
     private Date lastVisit;
 

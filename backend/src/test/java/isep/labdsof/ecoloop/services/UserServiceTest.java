@@ -342,4 +342,71 @@ class UserServiceTest {
         verify(userRepository, times(1)).save(user);
     }
 
+    @Test
+    void visit_ShouldIncreaseReward_WhenThereAreAnotherRewards() throws NotFoundException {
+        String userId = "testUserId";
+        UserDomain user = new UserDomain();
+        user.setId(userId);
+        Calendar yesterday = Calendar.getInstance();
+        yesterday.add(Calendar.DAY_OF_YEAR, -1); // Set last visit to yesterday
+        user.setLastVisit(yesterday.getTime());
+        user.setStreakVisits(4);
+        user.setRewardCount(0);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        userService.visit(userId);
+
+        assertNotNull(user.getLastVisit());
+        assertEquals(5, user.getStreakVisits(), "Streak should increment by 1");
+        assertEquals(1, user.getRewardCount(), "Rewards should increment by 1");
+
+        user.setLastVisit(yesterday.getTime());
+        user.setStreakVisits(9);
+        userService.visit(userId);
+        assertEquals(10, user.getStreakVisits(), "Streak should increment by 1");
+        assertEquals(2, user.getRewardCount(), "Rewards should increment by 1");
+
+        Calendar lastVisitCal = Calendar.getInstance();
+        lastVisitCal.setTime(user.getLastVisit());
+        assertEquals(Calendar.getInstance().get(Calendar.DAY_OF_YEAR), lastVisitCal.get(Calendar.DAY_OF_YEAR),
+                "Last visit should be updated to today");
+        verify(userRepository, times(2)).save(user);
+    }
+
+
+    @Test
+    void removeVisit_ShouldDecrementRewardCount_WhenUserExists() throws NotFoundException {
+        // Arrange
+        String userId = "testUserId";
+        UserDomain user = new UserDomain();
+        user.setId(userId);
+        user.setRewardCount(5); // Initial reward count
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        // Act
+        userService.removeVisit(userId);
+
+        // Assert
+        assertEquals(4, user.getRewardCount(), "Reward count should be decremented by 1");
+        verify(userRepository, times(1)).save(user);
+    }
+
+    @Test
+    void removeVisit_ShouldThrowNotFoundException_WhenUserNotFound() {
+        // Arrange
+        String userId = "nonExistentUserId";
+        when(userRepository.findById(userId)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        NotFoundException exception = assertThrows(NotFoundException.class, () -> {
+            userService.removeVisit(userId);
+        });
+
+        assertEquals("User not found", exception.getMessage());
+        verify(userRepository, never()).save(any());
+    }
+
+
 }

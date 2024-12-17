@@ -331,8 +331,22 @@ public class UserService {
             lastVisitCal.get(Calendar.DAY_OF_YEAR) < todayCal.get(Calendar.DAY_OF_YEAR)) {
             userDomain.setLastVisit(today);
             userDomain.setStreakVisits(userDomain.getStreakVisits() + 1);
+
+            if (userDomain.getStreakVisits() % 5 == 0) {
+                userDomain.setRewardCount(userDomain.getRewardCount() + 1);
+            }
+
             this.userRepository.save(userDomain);
         }
+    }
+
+    public void removeVisit(String userId) throws NotFoundException {
+        UserDomain userDomain = this.userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+
+        userDomain.setRewardCount(Math.max(0, userDomain.getRewardCount() - 1));
+
+        this.userRepository.save(userDomain);
     }
 
     private EcoMonthProgressDomain resetMonthlyProgress(int year, int month) {
