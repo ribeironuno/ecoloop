@@ -9,6 +9,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 @Data
 @Document("user_collection")
@@ -28,6 +29,8 @@ public class UserDomain {
     // Avatar part
 
     private AvatarInfoDomain avatarInfo;
+
+    private List<Map<String, List<Integer>>> unlockingAssets = new ArrayList<>();
 
     private List<String> availableAssets = new ArrayList<>();
 
