@@ -68,10 +68,12 @@ function AvatarEditScreen() {
       if (avatarId) setAvatarId(avatarId);
 
       const user = await fetchUserData(userId);
-      const allIds = [...user.usingAssets, ...user.availableAssets];
-      const body = JSON.stringify({ ids: allIds });
-
       const unlocking_response = await fetch(`${API_ENDPOINT}/avatar/unlocking?userId=${userId}`)
+
+      const unlocking = await unlocking_response.json()
+
+      const allIds = [...user.usingAssets, ...user.availableAssets, ...unlocking.map(u => Object.keys(u)).flat()];
+      const body = JSON.stringify({ ids: allIds });
 
       const response = await fetch(`${API_ENDPOINT}/avatar/getByList`, {
         method: "POST",
@@ -81,7 +83,6 @@ function AvatarEditScreen() {
 
       if (response.ok && unlocking_response.ok) {
         const assets = await response.json();
-        const unlocking = await unlocking_response.json()
 
         for (var i = 0; i < assets.length; i++) {
             for(var j = 0; j < unlocking.length; j++) {

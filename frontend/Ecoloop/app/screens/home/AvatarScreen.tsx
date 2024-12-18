@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     width: 300,
-    height: 575,
+    height: 550,
     position: "relative",
   },
   avatarImage: {
@@ -342,6 +342,15 @@ const styles = StyleSheet.create({
     borderRadius: 30,
     paddingHorizontal: 20,
   },
+  loadingText: {
+    fontSize: 20,
+    fontWeight: "700",
+    borderColor: "#151515",
+    fontStyle: "italic",
+    color: "#151515",
+    textAlign: "center",
+    marginTop: 4,
+  }
 });
 
 export default AvatarScreen;

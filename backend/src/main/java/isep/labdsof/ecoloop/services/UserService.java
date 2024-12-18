@@ -8,8 +8,10 @@ import isep.labdsof.ecoloop.exceptions.UnauthorizedException;
 import isep.labdsof.ecoloop.model.EcoMonthProgressDomain;
 import isep.labdsof.ecoloop.model.Level;
 import isep.labdsof.ecoloop.model.UserDomain;
+import isep.labdsof.ecoloop.model.avatar.AssetItem;
 import isep.labdsof.ecoloop.model.avatar.AvatarInfoDomain;
 import isep.labdsof.ecoloop.model.quiz.QuizTokenUsed;
+import isep.labdsof.ecoloop.repositories.AssetItemRepository;
 import isep.labdsof.ecoloop.repositories.QuizTokenUsedRepository;
 import isep.labdsof.ecoloop.repositories.UserRepository;
 import isep.labdsof.ecoloop.utils.DateAndTimeUtils;
@@ -24,11 +26,14 @@ import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class UserService {
 
     private final UserRepository userRepository;
+
+    private final AssetItemRepository assetItemRepository;
 
     private final QuizTokenUsedRepository quizTokenUsedRepository;
 
@@ -43,8 +48,9 @@ public class UserService {
     final String emailRegex = "^[a-zA-Z0-9_+&*-]+(?:\\.[a-zA-Z0-9_+&*-]+)*@(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,}$";
     final String passwordRegex = "^(?=.*\\d)(?=.*[a-z])(?=.*[A-Z]).{4,8}$";
 
-    public UserService(UserRepository userRepository, QuizTokenUsedRepository quizTokenUsedRepository, QuizService quizService, ConfigProperties configProperties, JwtEncoder jwtEncoder, PasswordEncoder encoder) {
+    public UserService(UserRepository userRepository, AssetItemRepository assetItemRepository, QuizTokenUsedRepository quizTokenUsedRepository, QuizService quizService, ConfigProperties configProperties, JwtEncoder jwtEncoder, PasswordEncoder encoder) {
         this.userRepository = userRepository;
+        this.assetItemRepository = assetItemRepository;
         this.quizTokenUsedRepository = quizTokenUsedRepository;
         this.quizService = quizService;
         this.configProperties = configProperties;
@@ -291,7 +297,6 @@ public class UserService {
         this.userRepository.save(receivingUserDomain);
     }
 
-
     public void updateUsingItems(String userId, List<String> usingItems) throws NotFoundException {
         UserDomain userDomain = this.userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User not found"));
@@ -347,6 +352,149 @@ public class UserService {
         userDomain.setRewardCount(Math.max(0, userDomain.getRewardCount() - 1));
 
         this.userRepository.save(userDomain);
+    }
+
+    public GiftResponseDto getGift(String userId) throws NotFoundException {
+        UserDomain userDomain = this.userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("Utilizador não encontrado!"));
+
+        // Define allowed types
+        Set<String> allowedTypes = Set.of("headwear", "facemask", "glasses", "top", "bottom", "footwear");
+
+        // Fetch all assets and filter available ones
+        List<AssetItem> allAssets = assetItemRepository.findAll();
+        Map<String, AssetItem> assetMap = allAssets.stream()
+                .collect(Collectors.toMap(AssetItem::getId, asset -> asset));
+        List<String> availableAssets = userDomain.getAvailableAssets();
+
+        // Filter assets to include only non-owned and allowed types
+        List<AssetItem> filteredAssets = allAssets.stream()
+                .filter(asset -> !availableAssets.contains(asset.getId())) // Exclude owned assets
+                .filter(asset -> allowedTypes.contains(asset.getType()))   // Include only allowed types
+                .toList();
+
+        if (filteredAssets.isEmpty()) {
+            throw new NotFoundException("Nenhum gift disponível para o utilizador!");
+        }
+
+        // Fetch unlocking assets
+        List<Map<String, List<Integer>>> unlocking = userDomain.getUnlockingAssets();
+
+        Map.Entry<AssetItem, Integer> gift;
+        if (unlocking.size() >= 3) {
+            gift = providePieceFromUnlocking(unlocking, assetMap);
+        } else {
+            // Randomly pick a full gift and default to unlocking part "1"
+            Random random = new Random();
+            AssetItem randomAsset = filteredAssets.get(random.nextInt(filteredAssets.size()));
+            gift = Map.entry(randomAsset, 1);
+        }
+
+        addUnlockedPartToUser(userDomain, gift.getKey().getId(), gift.getValue());
+
+        // Find the unlocked parts for the given item
+        List<Integer> unlockedParts = findUnlockedParts(userDomain, gift.getKey().getId());
+
+        // Return GiftResponseDto including unlocked parts
+        return new GiftResponseDto(gift.getKey(), gift.getValue(), unlockedParts);
+    }
+
+    // Helper method to find unlocked parts for an asset
+    private List<Integer> findUnlockedParts(UserDomain userDomain, String assetId) {
+        // Retrieve the current unlocking assets
+        List<Map<String, List<Integer>>> unlockingAssets = userDomain.getUnlockingAssets();
+
+        for (Map<String, List<Integer>> assetMap : unlockingAssets) {
+            if (assetMap.containsKey(assetId)) {
+                return assetMap.get(assetId); // Return the list of unlocked parts for the given assetId
+            }
+        }
+        return new ArrayList<>(); // Return empty list if no unlocked parts found
+    }
+
+    private Map.Entry<AssetItem, Integer> providePieceFromUnlocking(List<Map<String, List<Integer>>> unlocking,
+                                                            Map<String, AssetItem> assetMap) throws NotFoundException {
+        Random random = new Random();
+        Map<String, List<Integer>> selectedUnlocking = unlocking.get(random.nextInt(unlocking.size()));
+
+        // Extract the assetId and its unlocked parts
+        Map.Entry<String, List<Integer>> entry = selectedUnlocking.entrySet().iterator().next();
+        String assetId = entry.getKey();
+        List<Integer> unlockedParts = entry.getValue();
+
+        // Define all possible parts of an item
+        List<Integer> allParts = List.of(1, 2, 3, 4);
+
+        // Find the missing parts
+        List<Integer> missingParts = new ArrayList<>(allParts);
+        missingParts.removeAll(unlockedParts);
+
+        if (missingParts.isEmpty()) {
+            throw new IllegalStateException("Todas as partes já estão desbloqueadas para o asset: " + assetId);
+        }
+
+        // Randomly select a missing part
+        Integer partToUnlock = missingParts.get(random.nextInt(missingParts.size()));
+
+        // Fetch the AssetItem using the cached map
+        AssetItem asset = assetMap.get(assetId);
+        if (asset == null) {
+            throw new NotFoundException("Houve um problema a encontrar o asset.");
+        }
+
+        return Map.entry(asset, partToUnlock);
+    }
+
+    private void addUnlockedPartToUser(UserDomain userDomain, String assetId, Integer unlockedPart) {
+        // Retrieve the current unlocking assets
+        List<Map<String, List<Integer>>> unlockingAssets = userDomain.getUnlockingAssets();
+        List<String> availableAssets = userDomain.getAvailableAssets();
+
+        // Define all parts of an item
+        List<Integer> allParts = List.of(1, 2, 3, 4);
+
+        // Flag to track if the asset is complete
+        boolean isComplete = false;
+        boolean assetFound = false;
+
+        // Iterate through unlockingAssets to find the asset
+        for (Map<String, List<Integer>> assetMap : unlockingAssets) {
+            if (assetMap.containsKey(assetId)) {
+                assetFound = true;
+
+                // Add the unlocked part if it's not already present
+                List<Integer> unlockedParts = assetMap.get(assetId);
+                if (!unlockedParts.contains(unlockedPart)) {
+                    unlockedParts.add(unlockedPart);
+                }
+
+                // Check if all parts are unlocked
+                if (new HashSet<>(unlockedParts).containsAll(allParts)) {
+                    isComplete = true;
+                    unlockingAssets.remove(assetMap); // Remove the asset from unlockingAssets
+                }
+                break;
+            }
+        }
+
+        if (!assetFound) {
+            // If the asset doesn't exist, add a new entry
+            Map<String, List<Integer>> newEntry = new HashMap<>();
+            newEntry.put(assetId, new ArrayList<>(List.of(unlockedPart)));
+            unlockingAssets.add(newEntry);
+        }
+
+        if (isComplete) {
+            // If the asset is complete, add it to the availableAssets list
+            if (!availableAssets.contains(assetId)) {
+                availableAssets.add(assetId);
+            }
+        }
+
+        // Save the updated unlockingAssets and availableAssets back to the user repository
+        userDomain.setUnlockingAssets(unlockingAssets);
+        userDomain.setAvailableAssets(availableAssets);
+        userRepository.save(userDomain);
     }
 
     private EcoMonthProgressDomain resetMonthlyProgress(int year, int month) {
