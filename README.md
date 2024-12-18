@@ -15,6 +15,7 @@
   - [Redeem Item Process](#redeem-item-process)
   - [Visualization and Editing of Avatar Process](#visualization-and-editing-of-avatar-process)
   - [Send Item Process](#send-item-process)
+  - [Open Gift Process](#open-gift-process)
 
 ## Product Vision
 
@@ -198,5 +199,28 @@ If all validations pass, the backend updates the database - removes the item fro
 Below is the sequence diagram illustrating this process:
 
 ![](./images/send_item_sequence.png)
+
+### Open Gift Process
+
+This process is responsible for giving a new gift to the user ensuring they receive new or partially unlocked items. The process is done as follows:
+
+As soon as the user receives the gift, the logic is done in the backend, so that when the user opens it, all the information (including the item image) is already loaded.
+
+So, when the user receives a new gift, the backend starts by fetching the user by the ID and ensuring they exist. Then, it fetches all available assets and exclude those the user already owns or that aren't allowed.
+
+- If the user already has 3 unlocking assets, we attempt to provide a missing piece for one of these assets. Otherwise, we randomly select an entirely new asset as a gift.
+- If all parts of the asset are unlocked, we mark the asset as fully available for the user.
+
+We finally return the details of the gifted asset, the newly unlocked part, and all previously unlocked parts.
+
+**Supporting methods:**
+
+`findUnlockedParts`: Finds which parts of a specific asset are unlocked for the user.
+`providePieceFromUnlocking`: Determines which piece of a partially unlocked asset to gift.
+`addUnlockedPartToUser`: Updates the user's records with the new unlocked part or fully unlocked asset.
+
+The sequence diagram for this process is shown below:
+
+![](./images/open-gift-sequence.png)
 
 ---
