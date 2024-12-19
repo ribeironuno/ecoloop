@@ -95,7 +95,7 @@ const BottomTabNavigation = () => {
           }}
           listeners={({navigation}) => ({
             tabPress: () => {
-              navigation.navigate('RecyclingStack', {screen: 'RecyclingHomeScreen'});
+              navigation.navigate('RecyclingStack', {screen: 'GiftScreen'});
             },
           })}
         />

@@ -379,6 +379,7 @@ public class UserService {
 
         // Fetch unlocking assets
         List<Map<String, List<Integer>>> unlocking = userDomain.getUnlockingAssets();
+        List<Map<String, List<Integer>>> unlockingHelper = getMaps(unlocking);
 
         Map.Entry<AssetItem, Integer> gift;
         if (unlocking.size() >= 3) {
@@ -393,18 +394,32 @@ public class UserService {
         addUnlockedPartToUser(userDomain, gift.getKey().getId(), gift.getValue());
 
         // Find the unlocked parts for the given item
-        List<Integer> unlockedParts = findUnlockedParts(userDomain, gift.getKey().getId());
+        List<Integer> unlockedParts = findUnlockedParts(unlockingHelper, gift.getKey().getId());
 
         // Return GiftResponseDto including unlocked parts
         return new GiftResponseDto(gift.getKey(), gift.getValue(), unlockedParts);
     }
 
-    // Helper method to find unlocked parts for an asset
-    private List<Integer> findUnlockedParts(UserDomain userDomain, String assetId) {
-        // Retrieve the current unlocking assets
-        List<Map<String, List<Integer>>> unlockingAssets = userDomain.getUnlockingAssets();
+    private static List<Map<String, List<Integer>>> getMaps(List<Map<String, List<Integer>>> unlocking) {
+        List<Map<String, List<Integer>>> unlockingHelper = new ArrayList<>();
 
-        for (Map<String, List<Integer>> assetMap : unlockingAssets) {
+        for (Map<String, List<Integer>> map : unlocking) {
+            Map<String, List<Integer>> newMap = new HashMap<>();
+            for (Map.Entry<String, List<Integer>> entry : map.entrySet()) {
+                // Create a new List for each entry's value
+                List<Integer> newList = new ArrayList<>(entry.getValue());
+                newMap.put(entry.getKey(), newList);
+            }
+            unlockingHelper.add(newMap);
+        }
+        return unlockingHelper;
+    }
+
+    // Helper method to find unlocked parts for an asset
+    private List<Integer> findUnlockedParts(List<Map<String, List<Integer>>> unlockingHelper, String assetId) {
+        // Retrieve the current unlocking assets
+
+        for (Map<String, List<Integer>> assetMap : unlockingHelper) {
             if (assetMap.containsKey(assetId)) {
                 return assetMap.get(assetId); // Return the list of unlocked parts for the given assetId
             }
@@ -413,7 +428,7 @@ public class UserService {
     }
 
     private Map.Entry<AssetItem, Integer> providePieceFromUnlocking(List<Map<String, List<Integer>>> unlocking,
-                                                            Map<String, AssetItem> assetMap) throws NotFoundException {
+                                                                    Map<String, AssetItem> assetMap) throws NotFoundException {
         Random random = new Random();
         Map<String, List<Integer>> selectedUnlocking = unlocking.get(random.nextInt(unlocking.size()));
 
