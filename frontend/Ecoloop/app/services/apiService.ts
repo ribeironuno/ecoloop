@@ -205,7 +205,7 @@ export async function sendItem(sendingUserId: string, receivingUsername: string,
 export async function fetchGift(userId: string) {
   try {
     const response = await fetch(
-        `http://192.168.1.51:9000/avatar/getGift?userId=${encodeURIComponent(userId)}`
+        `${API_ENDPOINT}/avatar/getGift?userId=${encodeURIComponent(userId)}`
     );
 
     if (!response.ok) {
