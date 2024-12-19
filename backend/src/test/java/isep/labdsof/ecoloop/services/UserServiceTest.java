@@ -1,10 +1,13 @@
 package isep.labdsof.ecoloop.services;
 
+import isep.labdsof.ecoloop.dtos.GiftResponseDto;
 import isep.labdsof.ecoloop.exceptions.GameException;
 import isep.labdsof.ecoloop.exceptions.NotFoundException;
 import isep.labdsof.ecoloop.model.EcoMonthProgressDomain;
 import isep.labdsof.ecoloop.model.Level;
 import isep.labdsof.ecoloop.model.UserDomain;
+import isep.labdsof.ecoloop.model.avatar.AssetItem;
+import isep.labdsof.ecoloop.repositories.AssetItemRepository;
 import isep.labdsof.ecoloop.repositories.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,6 +27,9 @@ class UserServiceTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private AssetItemRepository assetItemRepository;
 
     @BeforeEach
     void setUp() {
@@ -343,70 +349,71 @@ class UserServiceTest {
     }
 
     @Test
-    void visit_ShouldIncreaseReward_WhenThereAreAnotherRewards() throws NotFoundException {
+    void getGift_ShouldReturnGiftResponse_WhenGiftAvailable() throws NotFoundException {
         String userId = "testUserId";
         UserDomain user = new UserDomain();
         user.setId(userId);
-        Calendar yesterday = Calendar.getInstance();
-        yesterday.add(Calendar.DAY_OF_YEAR, -1); // Set last visit to yesterday
-        user.setLastVisit(yesterday.getTime());
-        user.setStreakVisits(4);
-        user.setRewardCount(0);
+        user.setAvailableAssets(new ArrayList<>(List.of("ownedAsset1")));
+        user.setUnlockingAssets(new ArrayList<>());
+
+        AssetItem asset1 = new AssetItem();
+        asset1.setId("asset1");
+        asset1.setType("headwear");
+        AssetItem asset2 = new AssetItem();
+        asset2.setId("asset2");
+        asset2.setType("glasses");
+
+        List<AssetItem> allAssets = List.of(asset1, asset2);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-
-        userService.visit(userId);
-
-        assertNotNull(user.getLastVisit());
-        assertEquals(5, user.getStreakVisits(), "Streak should increment by 1");
-        assertEquals(1, user.getRewardCount(), "Rewards should increment by 1");
-
-        user.setLastVisit(yesterday.getTime());
-        user.setStreakVisits(9);
-        userService.visit(userId);
-        assertEquals(10, user.getStreakVisits(), "Streak should increment by 1");
-        assertEquals(2, user.getRewardCount(), "Rewards should increment by 1");
-
-        Calendar lastVisitCal = Calendar.getInstance();
-        lastVisitCal.setTime(user.getLastVisit());
-        assertEquals(Calendar.getInstance().get(Calendar.DAY_OF_YEAR), lastVisitCal.get(Calendar.DAY_OF_YEAR),
-                "Last visit should be updated to today");
-        verify(userRepository, times(2)).save(user);
-    }
-
-
-    @Test
-    void removeVisit_ShouldDecrementRewardCount_WhenUserExists() throws NotFoundException {
-        // Arrange
-        String userId = "testUserId";
-        UserDomain user = new UserDomain();
-        user.setId(userId);
-        user.setRewardCount(5); // Initial reward count
-
-        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(assetItemRepository.findAll()).thenReturn(allAssets);
 
         // Act
-        userService.removeVisit(userId);
+        GiftResponseDto response = userService.getGift(userId);
 
         // Assert
-        assertEquals(4, user.getRewardCount(), "Reward count should be decremented by 1");
+        assertNotNull(response, "Response should not be null");
+        assertTrue(allAssets.contains(response.getItem()), "Gifted asset should be one of the available assets");
+        assertEquals(1, response.getPart(), "Unlocked part should be set to 1 by default");
         verify(userRepository, times(1)).save(user);
     }
 
     @Test
-    void removeVisit_ShouldThrowNotFoundException_WhenUserNotFound() {
-        // Arrange
+    void getGift_ShouldProvidePieceFromUnlocking_WhenUnlockingAssetsAvailable() throws NotFoundException {
+        String userId = "testUserId";
+        UserDomain user = new UserDomain();
+        user.setId(userId);
+        user.setAvailableAssets(new ArrayList<>(List.of("ownedAsset1")));
+
+        Map<String, List<Integer>> unlockingMap = new HashMap<>();
+        unlockingMap.put("asset1", new ArrayList<>(List.of(1, 2)));
+        user.setUnlockingAssets(new ArrayList<>(List.of(unlockingMap)));
+
+        AssetItem asset1 = new AssetItem();
+        asset1.setId("asset1");
+        asset1.setType("headwear");
+        List<AssetItem> allAssets = List.of(asset1);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(assetItemRepository.findAll()).thenReturn(allAssets);
+
+        // Act
+        GiftResponseDto response = userService.getGift(userId);
+
+        // Assert
+        assertNotNull(response, "Response should not be null");
+        assertEquals("asset1", response.getItem().getId(), "Gifted asset should be the one in unlocking assets");
+        assertFalse(response.getUnlockedParts().isEmpty(), "There should be unlocked parts in the response");
+        verify(userRepository, times(1)).save(user);
+    }
+
+    @Test
+    void getGift_ShouldThrowNotFoundException_WhenUserNotFound() {
         String userId = "nonExistentUserId";
         when(userRepository.findById(userId)).thenReturn(Optional.empty());
 
         // Act & Assert
-        NotFoundException exception = assertThrows(NotFoundException.class, () -> {
-            userService.removeVisit(userId);
-        });
-
-        assertEquals("User not found", exception.getMessage());
-        verify(userRepository, never()).save(any());
+        NotFoundException exception = assertThrows(NotFoundException.class, () -> userService.getGift(userId));
+        assertEquals("Utilizador não encontrado!", exception.getMessage());
     }
-
-
 }

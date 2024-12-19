@@ -1,6 +1,7 @@
 package isep.labdsof.ecoloop.controller;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
+import isep.labdsof.ecoloop.dtos.GiftResponseDto;
 import isep.labdsof.ecoloop.dtos.IdsRequest;
 import isep.labdsof.ecoloop.exceptions.NotFoundException;
 import isep.labdsof.ecoloop.model.avatar.AssetItem;
@@ -36,4 +37,8 @@ public class AvatarController {
         return userService.getUserInfo(userId).getUnlockingAssets();
     }
 
+    @GetMapping("/getGift")
+    public GiftResponseDto getGiftItemPart(@RequestParam String userId) throws NotFoundException {
+        return userService.getGift(userId);
+    }
 }

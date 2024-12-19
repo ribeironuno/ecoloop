@@ -198,3 +198,25 @@ export async function sendItem(sendingUserId: string, receivingUsername: string,
 
   return response;
 }
+
+/**
+ * Fetches the gift data for a given user.
+ */
+export async function fetchGift(userId: string) {
+  try {
+    const response = await fetch(
+        `http://192.168.1.51:9000/avatar/getGift?userId=${encodeURIComponent(userId)}`
+    );
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.message || 'Failed to fetch gift data.');
+    }
+
+    // Return the response data
+    return await response.json();
+  } catch (error) {
+    console.error("Failed to fetch gift data:", error);
+    throw new Error(error.message || "An error occurred while fetching gift data.");
+  }
+}
