@@ -91,7 +91,7 @@ function MaterialRecognizerHomeScreen() {
       const material = data.predictions?.[0]?.class ?? "undefined";
 
       setPhotoUri(null);
-      navigation.navigate("MaterialRecognizerResultScreen", {material: material});
+      navigation.navigate("MaterialRecognizerResultScreen", {material: "Plastic"});
     } catch (error) {
       console.error("Error:", error.message);
     } finally {

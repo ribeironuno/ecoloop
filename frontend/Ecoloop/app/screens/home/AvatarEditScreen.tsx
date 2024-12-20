@@ -283,7 +283,7 @@ function AvatarEditScreen() {
           marginBottom: 30,
         }}
       >
-        <CommonTitle text="Customiza o teu avatar!" />
+        <CommonTitle text="Personalize o seu avatar!" />
         <View style={styles.buttonContainer}>
           <Button
             style={styles.rejectButton}

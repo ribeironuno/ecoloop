@@ -17,8 +17,7 @@ const styles = StyleSheet.create({
     marginTop: 15,
     fontWeight: 'bold',
     textAlign: 'center',
-    color: '#000000',
-    zIndex: -10
+    color: '#000000'
   },
 });
 
