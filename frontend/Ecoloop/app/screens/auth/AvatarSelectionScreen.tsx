@@ -85,7 +85,7 @@ function AvatarSelectionScreen({navigation}: NativeStackScreenProps<any>) {
             await getImageUrlAndBase64("half_body", true);
 
             // Navigate to the next screen
-            navigation.navigate('BottomTabNavigation');
+            navigation.navigate('AvatarScreen');
 
         } catch (error) {
             console.error('Error registering avatar:', error.message);

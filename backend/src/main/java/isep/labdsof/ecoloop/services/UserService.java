@@ -371,6 +371,7 @@ public class UserService {
         List<AssetItem> filteredAssets = allAssets.stream()
                 .filter(asset -> !availableAssets.contains(asset.getId())) // Exclude owned assets
                 .filter(asset -> allowedTypes.contains(asset.getType()))   // Include only allowed types
+                .filter(asset -> Objects.equals(asset.getGender(), "neutral"))   // Include only allowed types
                 .toList();
 
         if (filteredAssets.isEmpty()) {

@@ -1,18 +1,11 @@
-import {
-  faGears,
-  faRecycle,
-  faUser,
-  faTrophy,
-  faMagnifyingGlass,
-} from "@fortawesome/free-solid-svg-icons";
+import {faGears, faMagnifyingGlass, faRecycle, faTrophy, faUser,} from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/react-native-fontawesome";
 import {createBottomTabNavigator} from "@react-navigation/bottom-tabs";
 import {DefaultTheme} from "@react-navigation/native";
 import {Layout, useTheme} from "@ui-kitten/components";
 import * as React from "react";
-import AvatarScreen from "../screens/home/AvatarScreen";
 import SettingsScreen from "../screens/settings/SettingsScreen";
-import {RecyclingStack, MaterialRecognizerStack, GiftStack} from "./stacks";
+import {MaterialRecognizerStack, RecyclingStack} from "./stacks";
 import {MonthlyChallenge} from "../screens/monthlyChallenge";
 import AvatarStack from "./stacks/AvatarStack";
 
@@ -95,7 +88,7 @@ const BottomTabNavigation = () => {
           }}
           listeners={({navigation}) => ({
             tabPress: () => {
-              navigation.navigate('RecyclingStack', {screen: 'GiftScreen'});
+              navigation.navigate('RecyclingStack', {screen: 'RecyclingHomeScreen'});
             },
           })}
         />

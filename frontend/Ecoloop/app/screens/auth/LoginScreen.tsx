@@ -89,7 +89,7 @@ function LoginScreen({navigation}: any) {
         setShowErrors(false);
         setEmail('');
         setPassword('');
-        navigation.navigate('BottomTabNavigation');
+        navigation.navigate('AvatarScreen');
 
       } catch (error) {
         alert(`Erro: ${error.message}`);

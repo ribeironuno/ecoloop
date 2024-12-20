@@ -198,7 +198,7 @@ function AvatarScreen() {
         </View>
       ) : (
         <>
-          <CommonTitle text="O teu avatar!"/>
+          <CommonTitle text="O seu avatar!"/>
           {imageBase64 && (
             <View style={styles.imageWrapper}>
               <Image
@@ -212,7 +212,7 @@ function AvatarScreen() {
                     styles.claimText,
                     rewardCount === 1 ? styles.singleRewardText : styles.multiRewardText
                   ]}>
-                    {rewardCount === 1 ? 'Click para abrir o 🎁' : `Click para abrir um 🎁 de ${rewardCount}`}
+                    {rewardCount === 1 ? 'Clique para abrir o 🎁' : `Clique para abrir um 🎁 de ${rewardCount}`}
                   </Text>
               }
 

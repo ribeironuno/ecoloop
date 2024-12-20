@@ -102,7 +102,7 @@ function LookalikeAvatarScreen() {
             setPhotoUri(null);
 
             // Navigate to the next screen
-            navigation.navigate('BottomTabNavigation');
+            navigation.navigate('AvatarScreen');
 
         } catch (error) {
             console.error("Error:", error.message);

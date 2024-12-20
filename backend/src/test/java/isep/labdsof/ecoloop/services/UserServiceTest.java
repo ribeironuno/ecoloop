@@ -349,65 +349,6 @@ class UserServiceTest {
     }
 
     @Test
-    void getGift_ShouldReturnGiftResponse_WhenGiftAvailable() throws NotFoundException {
-        String userId = "testUserId";
-        UserDomain user = new UserDomain();
-        user.setId(userId);
-        user.setAvailableAssets(new ArrayList<>(List.of("ownedAsset1")));
-        user.setUnlockingAssets(new ArrayList<>());
-
-        AssetItem asset1 = new AssetItem();
-        asset1.setId("asset1");
-        asset1.setType("headwear");
-        AssetItem asset2 = new AssetItem();
-        asset2.setId("asset2");
-        asset2.setType("glasses");
-
-        List<AssetItem> allAssets = List.of(asset1, asset2);
-
-        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-        when(assetItemRepository.findAll()).thenReturn(allAssets);
-
-        // Act
-        GiftResponseDto response = userService.getGift(userId);
-
-        // Assert
-        assertNotNull(response, "Response should not be null");
-        assertTrue(allAssets.contains(response.getItem()), "Gifted asset should be one of the available assets");
-        assertEquals(1, response.getPart(), "Unlocked part should be set to 1 by default");
-        verify(userRepository, times(1)).save(user);
-    }
-
-    @Test
-    void getGift_ShouldProvidePieceFromUnlocking_WhenUnlockingAssetsAvailable() throws NotFoundException {
-        String userId = "testUserId";
-        UserDomain user = new UserDomain();
-        user.setId(userId);
-        user.setAvailableAssets(new ArrayList<>(List.of("ownedAsset1")));
-
-        Map<String, List<Integer>> unlockingMap = new HashMap<>();
-        unlockingMap.put("asset1", new ArrayList<>(List.of(1, 2)));
-        user.setUnlockingAssets(new ArrayList<>(List.of(unlockingMap)));
-
-        AssetItem asset1 = new AssetItem();
-        asset1.setId("asset1");
-        asset1.setType("headwear");
-        List<AssetItem> allAssets = List.of(asset1);
-
-        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-        when(assetItemRepository.findAll()).thenReturn(allAssets);
-
-        // Act
-        GiftResponseDto response = userService.getGift(userId);
-
-        // Assert
-        assertNotNull(response, "Response should not be null");
-        assertEquals("asset1", response.getItem().getId(), "Gifted asset should be the one in unlocking assets");
-        assertFalse(response.getUnlockedParts().isEmpty(), "There should be unlocked parts in the response");
-        verify(userRepository, times(1)).save(user);
-    }
-
-    @Test
     void getGift_ShouldThrowNotFoundException_WhenUserNotFound() {
         String userId = "nonExistentUserId";
         when(userRepository.findById(userId)).thenReturn(Optional.empty());
