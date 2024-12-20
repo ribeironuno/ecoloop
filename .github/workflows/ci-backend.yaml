@@ -4,7 +4,7 @@ run-name: ci-backend
 on:
   push:
     branches:
-      - dev
+      - develop
     paths:
       - 'backend/**'
   pull_request:
@@ -12,9 +12,12 @@ on:
       - opened
       - reopened
     branches:
-      - dev
+      - develop
     paths:
       - 'backend/**'
+  workflow_dispatch:  # This enables manual execution
+    branches:
+      - develop
 
 jobs:
   checkout:
@@ -62,7 +65,7 @@ jobs:
     needs: [testing]
     steps:
       - working-directory: backend
-        run: dependency-check.sh --out . --scan . --nvdApiKey ${{ secrets.NVD_API_KEY }}
+        run: dependency-check --out . --scan . --nvdApiKey ${{ secrets.NVD_API_KEY }} --noupdate
       - uses: actions/upload-artifact@v4
         with:
           name: owasp-dependency-checker-results-be
