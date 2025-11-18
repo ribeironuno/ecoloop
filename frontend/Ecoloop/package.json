@@ -57,7 +57,7 @@
     "react-native-vector-icons": "^10.2.0",
     "react-native-video": "^6.8.2",
     "react-native-vision-camera": "^4.6.0",
-    "three": "^0.170.0"
+    "three": "^0.181.1"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0",
